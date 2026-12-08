@@ -26,6 +26,8 @@ const initialForm = {
   manglikStatus: "",
   caste: "",
   subCaste: "",
+  mulban: "",
+  partnerPreference: "",
 
   city: "",
   state: "",
@@ -167,14 +169,26 @@ function AddBiodata() {
       return;
     }
 
-    if (
-      file.type !== "application/pdf" ||
-      file.size > 10 * 1024 * 1024
-    ) {
-      setError(
-        "Select a PDF of 10 MB or less."
-      );
+    const allowedTypes = [
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Select a PDF, JPG, JPEG, PNG, WebP, DOC or DOCX file.");
       event.target.value = "";
+      setPdf(null);
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      setError("Biodata document must be 10 MB or smaller.");
+      event.target.value = "";
+      setPdf(null);
       return;
     }
 
@@ -226,6 +240,8 @@ function AddBiodata() {
         "manglikStatus",
         "caste",
         "subCaste",
+        "mulban",
+        "partnerPreference",
         "city",
         "state",
         "education",
@@ -601,6 +617,20 @@ function AddBiodata() {
             maxLength={100}
           />
 
+          <label htmlFor="userMulban">
+            Mulban (Optional)
+          </label>
+
+          <input
+            type="text"
+            id="userMulban"
+            name="mulban"
+            value={form.mulban}
+            onChange={handleChange}
+            placeholder="Enter Mulban"
+            maxLength={100}
+          />
+
           <h2>Location and Profession</h2>
 
           <label htmlFor="userCity">
@@ -626,6 +656,22 @@ function AddBiodata() {
             onChange={handleChange}
             required
           />
+
+          <label htmlFor="userPartnerPreference">
+            Partner's Preference (Optional)
+          </label>
+
+          <textarea
+            id="userPartnerPreference"
+            name="partnerPreference"
+            value={form.partnerPreference}
+            onChange={handleChange}
+            placeholder="Enter partner's preference"
+            rows={3}
+            maxLength={500}
+          />
+
+
 
           <label htmlFor="userEducation">
             Education *
@@ -672,7 +718,7 @@ function AddBiodata() {
           <input
             id="userPdf"
             type="file"
-            accept=".pdf,application/pdf"
+            accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
             onChange={handlePdf}
             required
           />

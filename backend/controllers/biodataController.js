@@ -11,6 +11,12 @@ const {
   createBiodataDocument,
 } = require("../models/Biodata");
 
+
+
+const {
+  getBiodataExtension,
+} = require("../utils/biodataFileTypes");
+
 // ======================================================
 // CLOUDINARY UPLOAD HELPER
 // ======================================================
@@ -130,9 +136,7 @@ async function deleteLegacyLocalFile(
 // ======================================================
 
 function parseVisibility(value) {
-  return value === undefined
-    ? true
-    : value === true || value === "true";
+  return value === true || value === "true";
 }
 
 
@@ -177,7 +181,22 @@ async function uploadBiodata(
       manglikStatus,
       caste,
       subCaste,
+      mulban,
+      partnerPreference,
     } = req.body;
+
+    if (
+      mulban !== undefined &&
+      (
+        typeof mulban !== "string" ||
+        mulban.length > 100
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Mulban must be within 100 characters",
+      });
+    }
 
     // ==================================================
     // VALIDATION
@@ -211,7 +230,7 @@ async function uploadBiodata(
       return res.status(400).json({
         success: false,
         message:
-          "Exactly one photo and one biodata PDF are required",
+          "Exactly one photo and one biodata document are required"
       });
     }
 
@@ -239,8 +258,7 @@ async function uploadBiodata(
           folder:
             "jaiswal_vaivaahiki/photos",
 
-          public_id:
-            uniqueId,
+          public_id: uniqueId,
 
           resource_type:
             "image",
@@ -263,7 +281,9 @@ async function uploadBiodata(
               "jaiswal_vaivaahiki/pdfs",
 
             public_id:
-              `${uniqueId}.pdf`,
+              `${uniqueId}.${getBiodataExtension(
+                biodataPdf.mimetype
+              )}`,
 
             resource_type:
               "raw",
@@ -335,14 +355,23 @@ async function uploadBiodata(
         manglikStatus,
         caste,
         subCaste,
+        mulban,
+        partnerPreference,
 
         // Cloudinary URLs
+
         photo:
           uploadedPhoto.secure_url,
 
         biodataPdf:
           uploadedPdf.secure_url,
-      });
+
+        biodataFileMimeType:
+          biodataPdf.mimetype,
+
+        biodataFileExtension:
+          getBiodataExtension(biodataPdf.mimetype),
+        });
 
     // ==================================================
     // SAVE CLOUDINARY PUBLIC IDS
@@ -590,7 +619,22 @@ async function updateBiodata(
       manglikStatus,
       caste,
       subCaste,
+      mulban,
+      partnerPreference,
     } = req.body;
+
+    if (
+      mulban !== undefined &&
+      (
+        typeof mulban !== "string" ||
+        mulban.length > 100
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Mulban must be within 100 characters",
+      });
+    }
 
     // ==================================================
     // VALIDATION
@@ -652,6 +696,8 @@ async function updateBiodata(
       manglikStatus: manglikStatus || "",
       caste: caste || "",
       subCaste: subCaste || "",
+      mulban: mulban || "",
+      partnerPreference: partnerPreference || "",
       updatedAt: new Date(),
     };
 
@@ -741,8 +787,7 @@ async function updateBiodata(
               folder:
                 "jaiswal_vaivaahiki/pdfs",
 
-              public_id:
-                `${uniquePdfId}.pdf`,
+              public_id: `${uniquePdfId}.${getBiodataExtension(pdf.mimetype)}`,
 
 
               resource_type: "raw",
@@ -760,6 +805,12 @@ async function updateBiodata(
 
         updateData.biodataPdfPublicId =
           newPdf.public_id;
+
+        updateData.biodataFileMimeType =
+          pdf.mimetype;
+
+        updateData.biodataFileExtension =
+          getBiodataExtension(pdf.mimetype);
 
         updateData.biodataPdfType =
           existingBiodata.submissionSource === "user"
@@ -789,7 +840,7 @@ async function updateBiodata(
         return res.status(500).json({
           success: false,
           message:
-            "Failed to upload new biodata PDF",
+            "Failed to upload new biodata document"
         });
       }
     }
@@ -849,7 +900,10 @@ async function updateBiodata(
       if (newPdf) {
         await deleteCloudinaryFile(
           newPdf.public_id,
-          "raw"
+          "raw",
+          existingBiodata.submissionSource === "user"
+            ? "authenticated"
+            : "upload"
         );
       }
 
@@ -1093,155 +1147,10 @@ async function deleteBiodata(
   }
 }
 
-// ======================================================
-// AUTOMATIC 6-MONTH BIODATA CLEANUP
-// ======================================================
-
-async function cleanupExpiredBiodatas(
-  db
-) {
-  try {
-
-    if (!db) {
-      console.error(
-        "Automatic cleanup skipped: Database is not connected"
-      );
-
-      return;
-    }
-
-    // ==================================================
-    // CALCULATE EXPIRY DATE
-    // ==================================================
-
-    const expiryDate =
-      new Date();
-
-    expiryDate.setMonth(
-      expiryDate.getMonth() - 6
-    );
-
-    // ==================================================
-    // FIND EXPIRED BIODATA
-    // ==================================================
-
-    const expiredBiodatas =
-      await db
-        .collection("biodatas")
-        .find({
-          createdAt: {
-            $exists: true,
-            $lt: expiryDate,
-          },
-        })
-        .toArray();
-
-    if (
-      expiredBiodatas.length === 0
-    ) {
-
-      console.log(
-        "Automatic cleanup: No expired biodata found."
-      );
-
-      return;
-    }
-
-    console.log(
-      `Automatic cleanup: Found ${expiredBiodatas.length} expired biodata profile(s).`
-    );
-
-    // ==================================================
-    // DELETE EACH EXPIRED BIODATA
-    // ==================================================
-
-    for (
-      const biodata
-      of expiredBiodatas
-    ) {
-
-      // ================================================
-      // DELETE PHOTO
-      // ================================================
-
-      if (
-        biodata.photoPublicId
-      ) {
-
-        await deleteCloudinaryFile(
-          biodata.photoPublicId,
-          "image"
-        );
-
-      } else {
-
-        // Support old local biodata
-        await deleteLegacyLocalFile(
-          biodata.photo,
-          "expired photo"
-        );
-      }
-
-      // ================================================
-      // DELETE PDF
-      // ================================================
-
-      if (
-        biodata.biodataPdfPublicId
-      ) {
-
-        await deleteCloudinaryFile(
-          biodata.biodataPdfPublicId,
-          "raw"
-        );
-
-      } else {
-
-        // Support old local biodata
-        await deleteLegacyLocalFile(
-          biodata.biodataPdf,
-          "expired PDF"
-        );
-      }
-
-      // ================================================
-      // DELETE MONGODB DOCUMENT
-      // ================================================
-
-      await db
-        .collection("biodatas")
-        .deleteOne({
-          _id: biodata._id,
-        });
 
 
-      await db
-        .collection("adminRemarks")
-        .deleteMany({
-          biodataId: biodata._id,
-        });
 
 
-      console.log(
-        `Expired biodata deleted: ${
-          biodata.name ||
-          biodata._id
-        }`
-      );
-    }
-
-    console.log(
-      "Automatic 6-month biodata cleanup completed."
-    );
-
-  } catch (error) {
-
-    console.error(
-      "Automatic biodata cleanup error:",
-      error
-    );
-  }
-}
 
 // ======================================================
 // EXPORT
@@ -1253,5 +1162,5 @@ module.exports = {
   getBiodataById,
   deleteBiodata,
   updateBiodata,
-  cleanupExpiredBiodatas,
+
 };

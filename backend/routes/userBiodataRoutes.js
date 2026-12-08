@@ -14,6 +14,10 @@ const {
 
 const router = express.Router();
 
+const {
+  getBiodataExtension,
+} = require("../utils/biodataFileTypes");
+
 const upload = multer({
   storage: multer.memoryStorage(),
 
@@ -34,7 +38,7 @@ const upload = multer({
 
     if (
       file.fieldname === "biodataPdf" &&
-      file.mimetype === "application/pdf"
+      getBiodataExtension(file.mimetype)
     ) {
       return cb(null, true);
     }

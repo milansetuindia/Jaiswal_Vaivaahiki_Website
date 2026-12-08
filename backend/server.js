@@ -34,9 +34,7 @@ dotenv.config();
 
 const biodataRoutes = require("./routes/biodataRoutes");
 
-const {
-  cleanupExpiredBiodatas,
-} = require("./controllers/biodataController");
+
 
 const adminRoutes = require("./routes/adminRoutes");
 
@@ -224,31 +222,6 @@ async function startServer() {
   await ensureUserIndexes(db);
   await ensurePasswordResetIndexes(db);
 
-
-
-  // ====================================================
-  // AUTOMATIC 6-MONTH BIODATA CLEANUP
-  // ====================================================
-
-  // Run cleanup once when the server starts
-  console.log(
-    "Running initial 6-month biodata cleanup..."
-  );
-
-  await cleanupExpiredBiodatas(db);
-
-  // Run cleanup automatically every 24 hours
-  setInterval(
-    async () => {
-      console.log(
-        "Running scheduled 6-month biodata cleanup..."
-      );
-
-      await cleanupExpiredBiodatas(db);
-    },
-    24 * 60 * 60 * 1000
-  );
-
   // ====================================================
   // START EXPRESS SERVER
   // ====================================================
@@ -256,10 +229,6 @@ async function startServer() {
   app.listen(PORT, () => {
     console.log(
       `Jaiswal Vaivaahiki backend running on port ${PORT}`
-    );
-
-    console.log(
-      "Automatic 6-month biodata cleanup is enabled."
     );
   });
 }

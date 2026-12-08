@@ -19,6 +19,10 @@ const {
 
 
 const {
+  getBiodataExtension,
+} = require("../utils/biodataFileTypes");
+
+const {
   getPublicBiodatas,
   getPublicBiodataById,
   getAdminBiodatas,
@@ -77,12 +81,12 @@ const upload = multer({
     // ====================================================
 
     if (file.fieldname === "biodataPdf") {
-      if (file.mimetype === "application/pdf") {
+      if (getBiodataExtension(file.mimetype)) {
         return cb(null, true);
       }
 
       return cb(
-        new Error("Biodata must be a PDF")
+        new Error("Unsupported biodata document format")
       );
     }
 

@@ -7,6 +7,12 @@ const {
   createBiodataDocument,
 } = require("../models/Biodata");
 
+
+
+const {
+  getBiodataExtension,
+} = require("../utils/biodataFileTypes");
+
 // ======================================================
 // PUBLIC VISIBILITY RULE
 // Old admin-created records remain public.
@@ -169,6 +175,8 @@ function publicBiodata(doc) {
     manglikStatus: doc.manglikStatus,
     caste: doc.caste,
     subCaste: doc.subCaste,
+    mulban: doc.mulban || "",
+    partnerPreference: doc.partnerPreference || "",
 
     photo: doc.photo,
     createdAt: doc.createdAt,
@@ -197,6 +205,12 @@ function publicBiodata(doc) {
       result.biodataPdf =
         doc.biodataPdf;
     }
+
+    result.biodataFileMimeType =
+      doc.biodataFileMimeType || "application/pdf";
+
+    result.biodataFileExtension =
+      doc.biodataFileExtension || "pdf";
   }
 
   return result;
@@ -231,6 +245,26 @@ function validateSubmission(body, files) {
     ) {
       return `${field} is too long.`;
     }
+  }
+
+  if (
+    body.partnerPreference !== undefined &&
+    (
+      typeof body.partnerPreference !== "string" ||
+      body.partnerPreference.length > 500
+    )
+  ) {
+    return "Partner's preference must be within 500 characters.";
+  }
+
+  if (
+    body.mulban !== undefined &&
+    (
+      typeof body.mulban !== "string" ||
+      body.mulban.length > 100
+    )
+  ) {
+    return "Mulban must be within 100 characters.";
   }
 
   const required = [
@@ -287,17 +321,62 @@ function validateSubmission(body, files) {
     !files?.photo?.[0] ||
     !files?.biodataPdf?.[0]
   ) {
-    return "One photo and one PDF are required.";
+    return "One photo and one biodata document are required.";
   }
 
-  // Check PDF signature, not just MIME type.
-  const pdfBuffer = files.biodataPdf[0].buffer;
+  const biodataFile = files.biodataPdf[0];
 
-  if (
-    pdfBuffer.subarray(0, 5).toString() !==
-    "%PDF-"
-  ) {
-    return "The biodata file is not a valid PDF.";
+  const extension = getBiodataExtension(
+    biodataFile.mimetype
+  );
+
+  if (!extension) {
+    return "Unsupported biodata document format.";
+  }
+
+  const buffer = biodataFile.buffer;
+
+  let validFile = false;
+
+  switch (extension) {
+    case "pdf":
+      validFile =
+        buffer.subarray(0, 5).toString() === "%PDF-";
+      break;
+
+    case "jpg":
+    case "jpeg":
+      validFile =
+        buffer.subarray(0, 3).toString("hex") === "ffd8ff";
+      break;
+
+    case "png":
+      validFile =
+        buffer.subarray(0, 8).toString("hex") ===
+        "89504e470d0a1a0a";
+      break;
+
+    case "webp":
+      validFile =
+        buffer.subarray(0, 4).toString() === "RIFF" &&
+        buffer.subarray(8, 12).toString() === "WEBP";
+      break;
+
+    case "doc":
+      validFile =
+        buffer.subarray(0, 8).toString("hex") ===
+        "d0cf11e0a1b11ae1";
+      break;
+
+    case "docx":
+      validFile =
+        buffer.subarray(0, 4).toString("hex") ===
+        "504b0304";
+      break;
+  }
+
+  if (!validFile) {
+    return "The biodata document is invalid or corrupted.";
   }
 
   return null;
@@ -409,7 +488,9 @@ async function submitUserBiodata(req, res) {
       {
         folder:
           "jaiswal_vaivaahiki/private_pdfs",
-        public_id: `${uniqueId}.pdf`,
+        public_id: `${uniqueId}.${getBiodataExtension(
+          req.files.biodataPdf[0].mimetype
+        )}`,
         resource_type: "raw",
         type: "authenticated",
       }
@@ -452,6 +533,8 @@ async function submitUserBiodata(req, res) {
       manglikStatus: req.body.manglikStatus,
       caste: req.body.caste,
       subCaste: req.body.subCaste,
+      mulban: req.body.mulban || "",
+      partnerPreference: req.body.partnerPreference || "",
 
       // These values cannot be selected by
       // a user through the frontend.
@@ -461,7 +544,15 @@ async function submitUserBiodata(req, res) {
 
       photo: uploadedPhoto.secure_url,
       biodataPdf: uploadedPdf.secure_url,
-    });
+
+      biodataFileMimeType:
+        req.files.biodataPdf[0].mimetype,
+
+      biodataFileExtension:
+        getBiodataExtension(
+          req.files.biodataPdf[0].mimetype
+        ),
+      });
 
 
     Object.assign(document, {

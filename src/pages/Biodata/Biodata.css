@@ -107,11 +107,8 @@
 
 .profile-info p {
   font-size: 18px;
-
-  margin: 12px 0;
-
-  line-height: 1.5;
-
+  margin: 0.1px 0;
+  line-height: 1.0;
   color: #333;
 }
 
@@ -516,8 +513,7 @@
 
   .profile-info p {
     font-size: 16px;
-
-    margin: 10px 0;
+    margin: 0.1px 0;
   }
 
   .section {
@@ -1195,4 +1191,179 @@
     display: inline-flex;
   }
 
+}
+
+
+
+
+
+
+/* ======================================================
+   SHARE PROFILE BUTTON
+====================================================== */
+
+.profile-share-section {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.profile-share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  background: #800000;
+  color: #ffffff;
+
+  border: none;
+  border-radius: 8px;
+
+  padding: 14px 28px;
+
+  font-size: 16px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.profile-share-btn:hover {
+  background: #600000;
+}
+
+.profile-share-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* ======================================================
+   HIDDEN SHAREABLE PROFILE CARD
+====================================================== */
+
+.share-card-wrapper {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  pointer-events: none;
+}
+
+.share-profile-card {
+  width: 540px;
+  box-sizing: border-box;
+
+  padding: 30px;
+
+  background: #ffffff;
+  color: #222222;
+
+  border: 4px solid #800000;
+  border-radius: 16px;
+
+  font-family: Arial, sans-serif;
+}
+
+.share-card-brand {
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+  color: #800000;
+
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+
+  border-bottom: 2px solid #800000;
+}
+
+
+
+.share-profile-photo {
+  display: block;
+
+  width: 360px;
+  height: 390px;
+
+  object-fit: contain;
+
+  margin: 0 auto 18px;
+
+  border-radius: 12px;
+}
+
+
+
+.share-profile-name {
+  font-size: 34px;
+  font-weight: 700;
+
+  text-align: center;
+  color: #800000;
+
+  margin: 15px 0 20px;
+}
+
+.share-profile-details {
+  text-align: left;
+}
+
+.share-profile-details p {
+  font-size: 22px;
+  line-height: 1.4;
+
+  margin: 5px 0;
+
+  overflow-wrap: anywhere;
+}
+
+.share-profile-details strong {
+  font-weight: 700;
+}
+
+
+
+.share-card-footer {
+  text-align: center;
+
+  font-size: 20px;
+  font-weight: 600;
+
+  color: #800000;
+
+  border-top: 2px solid #800000;
+
+  padding-top: 15px;
+  margin-top: 20px;
+}
+
+
+.suitable-match-text {
+  width: 100%;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: #800000;
+  margin: 0 0 12px;
+}
+
+
+
+.send-biodata-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.send-biodata-section .suitable-match-text {
+  width: 100%;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: #800000;
+  margin: 0;
 }

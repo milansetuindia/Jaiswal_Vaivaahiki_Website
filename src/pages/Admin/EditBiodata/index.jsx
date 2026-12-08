@@ -44,6 +44,8 @@ function EditBiodata() {
     manglikStatus: "",
     caste: "",
     subCaste: "",
+    mulban: "",
+    partnerPreference: "",
     city: "",
     state: "",
     education: "",
@@ -149,8 +151,10 @@ function EditBiodata() {
             biodata.manglikStatus || "",
           caste: biodata.caste || "",
           subCaste: biodata.subCaste || "",
+          mulban: biodata.mulban || "",
           city: biodata.city || "",
           state: biodata.state || "",
+          partnerPreference: biodata.partnerPreference || "",
           education: biodata.education || "",
           occupation: biodata.occupation || "",
         });
@@ -418,6 +422,7 @@ function EditBiodata() {
 
       data.append("caste", formData.caste);
       data.append("subCaste", formData.subCaste);
+      data.append("mulban", formData.mulban);
 
       data.append(
         "city",
@@ -428,6 +433,7 @@ function EditBiodata() {
         "state",
         formData.state
       );
+      data.append("partnerPreference", formData.partnerPreference);
 
       data.append(
         "education",
@@ -1106,6 +1112,24 @@ function EditBiodata() {
 
             </div>
 
+            <div className="form-group">
+
+              <label htmlFor="mulban">
+                Mulban (Optional)
+              </label>
+
+              <input
+                type="text"
+                id="mulban"
+                name="mulban"
+                value={formData.mulban}
+                onChange={handleChange}
+                placeholder="Enter Mulban"
+                maxLength={100}
+              />
+
+            </div>
+
 
             {/* City */}
 
@@ -1146,6 +1170,24 @@ function EditBiodata() {
                 required
               />
 
+            </div>
+
+            {/* Partner's Preference */}
+
+            <div className="form-group">
+              <label htmlFor="partnerPreference">
+                Partner's Preference
+              </label>
+
+              <textarea
+                id="partnerPreference"
+                name="partnerPreference"
+                value={formData.partnerPreference}
+                onChange={handleChange}
+                placeholder="Enter partner's preference"
+                rows={3}
+                maxLength={500}
+              />
             </div>
 
 
@@ -1368,7 +1410,7 @@ function EditBiodata() {
             <input
               id="pdf"
               type="file"
-              accept="application/pdf,.pdf"
+              accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
               onChange={
                 handlePdfChange
               }

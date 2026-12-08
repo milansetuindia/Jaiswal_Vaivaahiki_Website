@@ -769,11 +769,12 @@ function ManageBiodata() {
                             </Link>
                           ) : (
                             <Link
-                              to={`/biodata/${biodata._id}`}
-                              className="view-btn"
-                            >
-                              View
-                            </Link>
+                            to={`/biodata/${biodata._id}`}
+                            state={{ fromAdmin: true }}
+                            className="view-btn"
+                          >
+                            View
+                          </Link>
                           )}
 
 

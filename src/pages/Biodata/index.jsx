@@ -1,14 +1,20 @@
 // src/pages/Biodata/index.jsx
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   Link,
   useLocation,
   useNavigate,
   useParams,
 } from "react-router-dom";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaWhatsapp, FaShareAlt } from "react-icons/fa";
 import "./Biodata.css";
+
+
+
+import { toPng } from "html-to-image";
+
+
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -47,6 +53,9 @@ function Biodata() {
 
   const navigate = useNavigate();
 
+  const isAdminView =
+    location.state?.fromAdmin === true;
+
 
   const [biodata, setBiodata] =
     useState(null);
@@ -63,6 +72,18 @@ function Biodata() {
   const [downloadingPdf, setDownloadingPdf] =
     useState(false);
 
+  const shareCardRef = useRef(null);
+
+  const [sharingProfile, setSharingProfile] =
+    useState(false);
+
+  const profileUrl =
+    `https://jaiswal-vaivaahiki.com${location.pathname}`;
+
+  const shareText =
+    `View the complete biodata profile here:\n` +
+    `${profileUrl}`;
+
 
 
 
@@ -78,12 +99,21 @@ function Biodata() {
 
         setLoading(true);
 
+        setBiodata(null);
+
         setError("");
 
 
-        const response = await fetch(
-          `${API_URL}/api/biodatas/${id}`
-        );
+        const endpoint = isAdminView
+          ? `${API_URL}/api/biodatas/admin/${id}`
+          : `${API_URL}/api/biodatas/${id}`;
+
+        const response = await fetch(endpoint, {
+          credentials: isAdminView
+            ? "include"
+            : "omit",
+          cache: "no-store",
+        });
 
 
         const result =
@@ -101,7 +131,7 @@ function Biodata() {
 
 
 
-        console.log("BIODATA API RESPONSE:", result.biodata);
+
         setBiodata(
           result.biodata
         );
@@ -134,7 +164,7 @@ function Biodata() {
 
     }
 
-  }, [id]);
+  }, [id, isAdminView]);
 
 
   // ======================================================
@@ -142,6 +172,10 @@ function Biodata() {
 // ======================================================
 
 const handleBack = () => {
+  if (isAdminView) {
+    navigate(-1);
+    return;
+  }
 
   // ====================================================
   // RETURN TO SEARCH PAGE
@@ -227,7 +261,8 @@ const handleBack = () => {
   const whatsappMessage =
     `🙏 Namaste,
 
-  This message is regarding your biodata profile listed on the Jaiswal Vaivaahiki website.`;
+This message is regarding your biodata profile listed on the jaiswal-vaivaahiki.com
+Profile number- ${biodata?.profileNumber || "Not assigned"}`;
 
 
   // ======================================================
@@ -251,16 +286,16 @@ const handleBack = () => {
   // CONTACT ADMIN FOR ANY QUERY
   // ======================================================
 
-  const adminWhatsappNumber = "917050510511";
+  const adminWhatsappNumber = "919973488893";
 
 
 
   const adminWhatsappMessage =
-    `🙏 Namaste Jaiswal Vaivaahiki Admin,
+    `🙏 Namaste.
 
-  I have a query regarding Profile Number: ${biodata?.profileNumber || "Not assigned"} on Jaiswal Vaivaahiki.
+Profile number- ${biodata?.profileNumber || "Not assigned"}
 
-  Please help me.`;
+I am interested in this profile and am sharing my biodata for further consideration.`;
 
 
 
@@ -272,6 +307,114 @@ const handleBack = () => {
   const contactAdmin = () => {
     window.location.href = adminWhatsappUrl;
   };
+
+
+  // ======================================================
+    // SHARE BIODATA PROFILE
+    // ======================================================
+
+    const handleShareProfile = async () => {
+
+      if (!biodata || !shareCardRef.current) {
+        return;
+      }
+
+      try {
+
+        setSharingProfile(true);
+
+        // Copy the profile message and link
+        let linkCopied = false;
+
+        try {
+          await navigator.clipboard.writeText(shareText);
+          linkCopied = true;
+        } catch (error) {
+          console.warn("Clipboard unavailable:", error);
+        }
+
+        // Generate profile image
+        const dataUrl = await toPng(
+          shareCardRef.current,
+          {
+            pixelRatio: 2,
+            backgroundColor: "#ffffff",
+            cacheBust: true,
+          }
+        );
+
+        const response = await fetch(dataUrl);
+        const blob = await response.blob();
+
+        const file = new File(
+          [blob],
+          `${biodata.profileNumber || "Biodata"}.png`,
+          {
+            type: "image/png",
+          }
+        );
+
+        // Native mobile sharing
+        const shareData = {
+          files: [file],
+          text: shareText,
+        };
+
+        if (
+          navigator.share &&
+          navigator.canShare?.(shareData)
+        ) {
+
+          try {
+            await navigator.share(shareData);
+            return;
+          } catch (error) {
+            if (error.name === "AbortError") {
+              return;
+            }
+
+            console.warn("Native sharing failed:", error);
+          }
+
+        }
+
+        // Download image fallback
+        const link = document.createElement("a");
+
+        link.href = dataUrl;
+        link.download = file.name;
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        alert(
+          linkCopied
+            ? "Profile image downloaded. Profile link copied. Paste the message into WhatsApp and attach the image."
+            : `Profile image downloaded. Share this profile link:\n${profileUrl}`
+        );
+
+      } catch (error) {
+
+        console.error(
+          "Profile sharing error:",
+          error
+        );
+
+        alert(
+          "Unable to share the profile. Please try again."
+        );
+
+      } finally {
+
+        setSharingProfile(false);
+
+      }
+
+    };
+
+
+
 
 
 
@@ -305,7 +448,7 @@ const handleBack = () => {
     if (!newTab) {
 
       alert(
-        "Please allow pop-ups for this website to view the PDF."
+        "Please allow pop-ups for this website to view the Document."
       );
 
       return;
@@ -327,7 +470,7 @@ const handleBack = () => {
         <!DOCTYPE html>
         <html>
           <head>
-            <title>Loading Biodata PDF...</title>
+            <title>Loading Biodata...</title>
 
             <style>
               body {
@@ -358,7 +501,7 @@ const handleBack = () => {
 
           <body>
             <div class="message">
-              <h2>Loading Biodata PDF...</h2>
+              <h2>Loading Biodata...</h2>
               <p>Please wait.</p>
             </div>
           </body>
@@ -385,7 +528,7 @@ const handleBack = () => {
       if (!response.ok) {
 
         throw new Error(
-          "Failed to load PDF"
+          "Failed to load"
         );
 
       }
@@ -404,16 +547,11 @@ const handleBack = () => {
        * the correct PDF MIME type.
        */
 
-      const pdfBlob =
-        blob.type === "application/pdf"
-          ? blob
-          : new Blob(
-              [blob],
-              {
-                type:
-                  "application/pdf",
-              }
-            );
+      const pdfBlob = new Blob([blob], {
+        type:
+          biodata.biodataFileMimeType ||
+          "application/pdf",
+      });
 
 
       // ==================================================
@@ -453,7 +591,7 @@ const handleBack = () => {
     } catch (error) {
 
       console.error(
-        "PDF view error:",
+        "Document view error:",
         error
       );
 
@@ -473,7 +611,7 @@ const handleBack = () => {
 
 
       alert(
-        "Unable to open the biodata PDF. Please try again."
+        "Unable to open the biodata. Please try again."
       );
 
     } finally {
@@ -514,7 +652,7 @@ const handleBack = () => {
       if (!response.ok) {
 
         throw new Error(
-          "Failed to download PDF"
+          "Failed to download"
         );
 
       }
@@ -528,16 +666,11 @@ const handleBack = () => {
        * Make sure the Blob is treated as a PDF.
        */
 
-      const pdfBlob =
-        blob.type === "application/pdf"
-          ? blob
-          : new Blob(
-              [blob],
-              {
-                type:
-                  "application/pdf",
-              }
-            );
+      const pdfBlob = new Blob([blob], {
+        type:
+          biodata.biodataFileMimeType ||
+          "application/pdf",
+      });
 
 
       const blobUrl =
@@ -557,7 +690,7 @@ const handleBack = () => {
 
 
       link.download =
-        `${biodata.name || "Biodata"}-Biodata.pdf`;
+        `${biodata.name || "Biodata"}-Biodata.${biodata.biodataFileExtension || "pdf"}`;
 
 
       document.body.appendChild(
@@ -590,13 +723,13 @@ const handleBack = () => {
     } catch (error) {
 
       console.error(
-        "PDF download error:",
+        "Document download error:",
         error
       );
 
 
       alert(
-        "Unable to download the biodata PDF. Please try again."
+        "Unable to download the biodata. Please try again."
       );
 
     } finally {
@@ -709,6 +842,113 @@ const handleBack = () => {
 
   }
 
+  const canShowWhatsapp =
+    Boolean(biodata.contactNumber) &&
+    (
+      isAdminView ||
+      biodata.showWhatsapp !== false
+    );
+
+  const canViewBiodata =
+    Boolean(biodata.biodataPdf) &&
+    (
+      isAdminView ||
+      biodata.showViewPdf !== false
+    ) &&
+    [
+      "pdf",
+      "jpg",
+      "jpeg",
+      "png",
+      "webp",
+    ].includes(
+      biodata.biodataFileExtension || "pdf"
+    );
+
+  const canDownloadBiodata =
+    Boolean(biodata.biodataPdf) &&
+    (
+      isAdminView ||
+      biodata.showDownloadPdf !== false
+    );
+
+  const profileDetails = [
+    {
+      label: "Profile Number",
+      value: biodata.profileNumber || "Not assigned",
+    },
+    {
+      label: "Gender",
+      value: biodata.gender || "Not specified",
+    },
+    {
+      label: "Age",
+      value: biodata.age
+        ? `${biodata.age} Years`
+        : "Not specified",
+    },
+    {
+      label: "Height",
+      value: biodata.height || "Not specified",
+    },
+    {
+      label: "Diet",
+      value: biodata.diet || "Not specified",
+    },
+    {
+      label: "Caste",
+      value: biodata.caste || "Not specified",
+    },
+    {
+      label: "Subcaste",
+      value: biodata.subCaste || "Not specified",
+    },
+    {
+      label: "Mulban",
+      value: biodata.mulban?.trim(),
+      hideIfEmpty: true,
+    },
+    {
+      label: "Marital Status",
+      value: biodata.maritalStatus || "Not specified",
+    },
+    {
+      label: "Manglik Status",
+      value: biodata.manglikStatus || "Not specified",
+    },
+    {
+      label: "Qualification",
+      value: biodata.education || "Not specified",
+    },
+    {
+      label: "Profession",
+      value: biodata.occupation || "Not specified",
+    },
+    {
+      label: "Annual Income",
+      value:
+        biodata.income !== null &&
+        biodata.income !== undefined &&
+        biodata.income !== ""
+          ? `₹${biodata.income} Lakh`
+          : "Not specified",
+    },
+    {
+      label: "City",
+      value: biodata.city || "Not specified",
+    },
+    {
+      label: "State",
+      value: biodata.state || "Not specified",
+    },
+    {
+      label: "Partner's Preferences",
+      value: biodata.partnerPreference || "Not specified",
+    },
+  ].filter(
+    (detail) => !detail.hideIfEmpty || detail.value
+  );
+
 
   // ======================================================
   // PROFILE
@@ -717,6 +957,57 @@ const handleBack = () => {
   return (
 
     <div className="biodata-page">
+      {/* ==================================================
+          SHAREABLE BIODATA CARD
+      ================================================== */}
+
+      <div className="share-card-wrapper" aria-hidden="true">
+
+        <div
+          ref={shareCardRef}
+          className="share-profile-card"
+        >
+
+          <div className="share-card-brand">
+            🎊 जायसवाल वैवाहिकी 🎊
+          </div>
+
+          {biodata.photo && (
+            <img
+              src={getFileUrl(biodata.photo)}
+              alt="Profile"
+              className="share-profile-photo"
+              crossOrigin="anonymous"
+            />
+          )}
+
+          <h1 className="share-profile-name">
+            {biodata.name}
+          </h1>
+
+          <div className="share-profile-details">
+
+            {profileDetails.map(({ label, value }) => (
+
+              <p key={label}>
+
+                <strong>{label}:</strong>{" "}
+                {value}
+
+              </p>
+
+            ))}
+
+          </div>
+
+        <div className="share-card-footer">
+          www.jaiswal-vaivaahiki.com
+        </div>
+
+      </div>
+
+    </div>
+
 
 
       {/* ==================================================
@@ -773,208 +1064,47 @@ const handleBack = () => {
           {biodata.name}
         </h1>
 
-        {/* PROFILE NUMBER */}
+        {profileDetails.map(({ label, value }) => (
 
-        <p className="biodata-profile-number">
-          <strong>Profile Number:</strong>{" "}
-          {biodata.profileNumber || "Not assigned"}
-        </p>
+          <p key={label}>
 
-
-
-          <p>
-
-            <strong>
-              Age:
-            </strong>{" "}
-
-            {biodata.age
-              ? `${biodata.age} Years`
-              : "Not specified"}
+            <strong>{label}:</strong>{" "}
+            {value}
 
           </p>
 
 
+        ))}
+        {isAdminView && biodata.contactNumber && (
           <p>
-
-            <strong>
-              Diet:
-            </strong>{" "}
-
-            {biodata.diet ||
-              "Not specified"}
-
+            <strong>Contact Number:</strong>{" "}
+            {biodata.contactNumber}
           </p>
-
-
-          <p>
-
-            <strong>
-              Annual Income:
-            </strong>{" "}
-
-            {biodata.income !== null &&
-            biodata.income !== undefined &&
-            biodata.income !== ""
-              ? `₹${biodata.income} Lakh`
-              : "Not specified"}
-
-          </p>
-
-
-          {/* ==================================================
-              EDUCATION / QUALIFICATION
-          ================================================== */}
-
-          <p>
-            <strong>
-              Qualification:
-            </strong>{" "}
-
-            {biodata.education ||
-              "Not specified"}
-          </p>
-
-
-          {/* ==================================================
-              OCCUPATION / PROFESSION
-          ================================================== */}
-
-          <p>
-            <strong>
-              Profession:
-            </strong>{" "}
-
-            {biodata.occupation ||
-              "Not specified"}
-          </p>
-
-
-
-
-
-          <p>
-
-            <strong>
-              Gender:
-            </strong>{" "}
-
-            {biodata.gender ||
-              "Not specified"}
-
-          </p>
-
-
-
-          {/* ==================================================
-              HEIGHT
-          ================================================== */}
-
-          <p>
-            <strong>
-              Height:
-            </strong>{" "}
-
-            {biodata.height ||
-              "Not specified"}
-          </p>
-
-
-
-          <p>
-
-            <strong>
-              Marital Status:
-            </strong>{" "}
-
-            {biodata.maritalStatus ||
-              "Not specified"}
-
-          </p>
-
-
-          <p>
-
-            <strong>
-              Manglik Status:
-            </strong>{" "}
-
-            {biodata.manglikStatus ||
-              "Not specified"}
-
-          </p>
-
-
-          <p>
-
-            <strong>
-              Caste:
-            </strong>{" "}
-
-            {biodata.caste ||
-              "Not specified"}
-
-          </p>
-
-
-          <p>
-
-            <strong>
-              Sub-caste:
-            </strong>{" "}
-
-            {biodata.subCaste ||
-              "Not specified"}
-
-          </p>
-
-
-          <p>
-
-            <strong>
-              City:
-            </strong>{" "}
-
-            {biodata.city ||
-              "Not specified"}
-
-          </p>
-
-
-          <p>
-
-            <strong>
-              State:
-            </strong>{" "}
-
-            {biodata.state ||
-              "Not specified"}
-
-          </p>
-
-
-          <p>
-
-            <strong>
-              Added:
-            </strong>{" "}
-
-            {biodata.createdAt
-              ? new Date(
-                  biodata.createdAt
-                ).toLocaleDateString(
-                  "en-IN",
-                  {
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                  }
-                )
-              : "Date not available"}
-
-          </p>
+        )}
 
         </div>
+
+      </div>
+
+
+      <div className="profile-share-section">
+
+        <button
+          type="button"
+          className="profile-share-btn"
+          onClick={handleShareProfile}
+          disabled={sharingProfile}
+        >
+
+          <FaShareAlt />
+
+          <span>
+            {sharingProfile
+              ? "Preparing Profile..."
+              : "Share Profile"}
+          </span>
+
+        </button>
 
       </div>
 
@@ -984,8 +1114,7 @@ const handleBack = () => {
       ================================================== */}
 
 
-      {biodata.contactNumber &&
-          biodata.showWhatsapp !== false && (
+      {canShowWhatsapp && (
 
         <div className="biodata-contact-section">
 
@@ -1014,20 +1143,24 @@ const handleBack = () => {
             CONTACT ADMIN BUTTON
       ================================================== */}
 
-      <div className="biodata-contact-section">
+      <div className="biodata-contact-section send-biodata-section">
+
+        <p className="suitable-match-text">
+          If interested and have a suitable match
+        </p>
 
         <button
           type="button"
           className="biodata-whatsapp-btn contact-admin-btn"
           onClick={contactAdmin}
-          aria-label="Contact admin for any query"
+          aria-label="Send your biodata to admin"
         >
           <span className="biodata-whatsapp-icon">
               <FaWhatsapp />
           </span>
 
           <span>
-              Contact Admin for Any Query
+              Send Your Biodata
           </span>
         </button>
 
@@ -1044,16 +1177,12 @@ const handleBack = () => {
             BIODATA PDF - ADMIN VISIBILITY SETTINGS
         ================================================== */}
 
-        {biodata.biodataPdf &&
-          (
-            biodata.showViewPdf !== false ||
-            biodata.showDownloadPdf !== false
-          ) && (
+        {(canViewBiodata || canDownloadBiodata) && (
 
             <div className="section">
 
               <h2>
-                Biodata PDF
+                Biodata Document
               </h2>
 
               <p>
@@ -1064,7 +1193,7 @@ const handleBack = () => {
 
                 {/* VIEW PDF BUTTON */}
 
-                {biodata.showViewPdf !== false && (
+                {canViewBiodata && (
 
                   <button
                     type="button"
@@ -1073,15 +1202,15 @@ const handleBack = () => {
                     disabled={viewingPdf}
                   >
                     {viewingPdf
-                      ? "Opening PDF..."
-                      : "View Biodata PDF"}
+                      ? "Opening Biodata..."
+                      : "View Biodata"}
                   </button>
 
                 )}
 
                 {/* DOWNLOAD PDF BUTTON */}
 
-                {biodata.showDownloadPdf !== false && (
+                {canDownloadBiodata && (
 
                   <button
                     type="button"
@@ -1091,7 +1220,7 @@ const handleBack = () => {
                   >
                     {downloadingPdf
                       ? "Downloading..."
-                      : "Download Biodata PDF"}
+                      : "Download Biodata"}
                   </button>
 
                 )}

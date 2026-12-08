@@ -16,15 +16,17 @@ function AddBiodata() {
     income: "",
     gender: "",
     heightFeet: "",
-    showWhatsapp: true,
-    showViewPdf: true,
-    showDownloadPdf: true,
+    showWhatsapp: false,
+    showViewPdf: false,
+    showDownloadPdf: false,
     heightInches: "",
     contactNumber: "",
     maritalStatus: "",
     manglikStatus: "",
     caste: "",
     subCaste: "",
+    mulban: "",
+    partnerPreference: "",
     city: "",
     state: "",
     education: "",
@@ -70,8 +72,17 @@ function AddBiodata() {
       return;
     }
 
-    if (file.type !== "application/pdf") {
-      alert("Please select a PDF file.");
+    const allowedTypes = [
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      alert("Please select a PDF, JPG, JPEG, PNG, WebP, DOC or DOCX file.");
       event.target.value = "";
       setPdf(null);
       return;
@@ -121,6 +132,8 @@ function AddBiodata() {
       data.append("manglikStatus", formData.manglikStatus);
       data.append("caste", formData.caste);
       data.append("subCaste", formData.subCaste);
+      data.append("mulban", formData.mulban);
+      data.append("partnerPreference", formData.partnerPreference);
       data.append("city", formData.city);
       data.append("state", formData.state);
       data.append("education", formData.education);
@@ -175,14 +188,16 @@ function AddBiodata() {
         gender: "",
         heightFeet: "",
         heightInches: "",
-        showWhatsapp: true,
-        showViewPdf: true,
-        showDownloadPdf: true,
+        showWhatsapp: false,
+        showViewPdf: false,
+        showDownloadPdf: false,
         contactNumber: "",
         maritalStatus: "",
         manglikStatus: "",
         caste: "",
         subCaste: "",
+        mulban: "",
+        partnerPreference: "",
         city: "",
         state: "",
         education: "",
@@ -620,6 +635,24 @@ function AddBiodata() {
 
             </div>
 
+            <div className="form-group">
+
+              <label htmlFor="mulban">
+                Mulban (Optional)
+              </label>
+
+              <input
+                type="text"
+                id="mulban"
+                name="mulban"
+                value={formData.mulban}
+                onChange={handleChange}
+                placeholder="Enter Mulban"
+                maxLength={100}
+              />
+
+            </div>
+
 
             {/* City */}
 
@@ -660,6 +693,22 @@ function AddBiodata() {
                 required
               />
 
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="partnerPreference">
+                Partner's Preference
+              </label>
+
+              <textarea
+                id="partnerPreference"
+                name="partnerPreference"
+                value={formData.partnerPreference}
+                onChange={handleChange}
+                placeholder="Enter partner's preference"
+                rows={3}
+                maxLength={500}
+              />
             </div>
 
 
@@ -841,7 +890,7 @@ function AddBiodata() {
             <input
               id="pdf"
               type="file"
-              accept="application/pdf,.pdf"
+              accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
               onChange={handlePdfChange}
               required
             />

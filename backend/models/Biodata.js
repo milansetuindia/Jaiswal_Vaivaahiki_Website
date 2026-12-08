@@ -25,9 +25,9 @@ function createBiodataDocument(data) {
     // PER-PROFILE BUTTON VISIBILITY
     // ======================================================
 
-    showWhatsapp: data.showWhatsapp !== false,
-    showViewPdf: data.showViewPdf !== false,
-    showDownloadPdf: data.showDownloadPdf !== false,
+    showWhatsapp: data.showWhatsapp === true,
+    showViewPdf: data.showViewPdf === true,
+    showDownloadPdf: data.showDownloadPdf === true,
 
     city: data.city || "",
     state: data.state || "",
@@ -41,9 +41,18 @@ function createBiodataDocument(data) {
     manglikStatus: data.manglikStatus || "",
     caste: data.caste || "",
     subCaste: data.subCaste || "",
+    mulban: data.mulban || "",
+
+    partnerPreference: data.partnerPreference || "",
 
     photo: data.photo,
     biodataPdf: data.biodataPdf,
+
+    biodataFileMimeType:
+      data.biodataFileMimeType || "application/pdf",
+
+    biodataFileExtension:
+      data.biodataFileExtension || "pdf",
 
     createdAt: new Date(),
     updatedAt: new Date(),
