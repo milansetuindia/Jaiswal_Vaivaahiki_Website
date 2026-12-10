@@ -1216,7 +1216,7 @@ function EditBiodata() {
             <div className="form-group">
 
               <label htmlFor="occupation">
-                Occupation
+                Occupation (Optional)
               </label>
 
               <input
@@ -1225,7 +1225,6 @@ function EditBiodata() {
                 type="text"
                 value={formData.occupation}
                 onChange={handleChange}
-                required
               />
 
             </div>
