@@ -269,7 +269,7 @@ function validateSubmission(body, files) {
 
   const required = [
     "name", "gender", "city", "state",
-    "education", "occupation",
+    "education",
     "manglikStatus", "caste",
   ];
 
