@@ -686,7 +686,7 @@ function AddBiodata() {
           />
 
           <label htmlFor="userOccupation">
-            Occupation *
+            Occupation (Optional)
           </label>
 
           <input
@@ -694,7 +694,6 @@ function AddBiodata() {
             name="occupation"
             value={form.occupation}
             onChange={handleChange}
-            required
           />
 
           <h2>Upload Documents</h2>
