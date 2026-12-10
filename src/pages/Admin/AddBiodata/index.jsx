@@ -738,7 +738,7 @@ function AddBiodata() {
             <div className="form-group">
 
               <label htmlFor="occupation">
-                Occupation
+                Occupation (Optional)
               </label>
 
               <input
@@ -748,7 +748,6 @@ function AddBiodata() {
                 placeholder="e.g. Software Engineer"
                 value={formData.occupation}
                 onChange={handleChange}
-                required
               />
 
             </div>
