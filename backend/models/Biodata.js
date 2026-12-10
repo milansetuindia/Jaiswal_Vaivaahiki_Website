@@ -33,7 +33,7 @@ function createBiodataDocument(data) {
     state: data.state || "",
 
     education: data.education || "",
-    occupation: data.occupation || "",
+    occupation: data.occupation?.trim() || "Not specified",
 
     contactNumber: data.contactNumber || "",
 
