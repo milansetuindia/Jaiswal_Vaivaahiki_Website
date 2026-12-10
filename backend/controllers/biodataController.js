@@ -690,7 +690,7 @@ async function updateBiodata(
       city: city || "",
       state: state || "",
       education: education || "",
-      occupation: occupation || "",
+      occupation: occupation?.trim() || "Not specified",
       contactNumber: contactNumber || "",
       maritalStatus: maritalStatus || "",
       manglikStatus: manglikStatus || "",
