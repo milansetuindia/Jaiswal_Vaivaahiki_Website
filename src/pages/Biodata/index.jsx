@@ -81,7 +81,7 @@ function Biodata() {
     `https://jaiswal-vaivaahiki.com${location.pathname}`;
 
   const shareText =
-    `View the complete biodata profile here:\n` +
+    `If interested, click here:\n` +
     `${profileUrl}`;
 
 
