@@ -1091,6 +1091,8 @@ function EditBiodata() {
                   Unmarried
                 </option>
 
+                <option value="Remarriage">Remarriage</option>
+
                 <option value="Divorced">
                   Divorced
                 </option>

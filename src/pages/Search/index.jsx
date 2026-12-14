@@ -1356,6 +1356,10 @@ function Search() {
               Unmarried
             </option>
 
+            <option value="Remarriage">
+              Remarriage
+            </option>
+
             <option value="Divorced">
               Divorced
             </option>
