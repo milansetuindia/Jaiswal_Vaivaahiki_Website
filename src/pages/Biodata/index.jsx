@@ -872,58 +872,128 @@ I am interested in this profile and am sharing my biodata for further considerat
       biodata.showDownloadPdf !== false
     );
 
+  const formatDateOfBirth = (date) => {
+    if (
+      typeof date !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date)
+    ) {
+      return "Not specified";
+    }
+
+    const [year, month, day] = date.split("-");
+
+    return `${day}-${month}-${year}`;
+  };
+
+  const formatTimeOfBirth = (time) => {
+    if (
+      typeof time !== "string" ||
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)
+    ) {
+      return "Not specified";
+    }
+
+    const [hours, minutes] = time.split(":");
+
+    const hour = Number(hours);
+
+    const period = hour >= 12 ? "PM" : "AM";
+
+    const formattedHour = hour % 12 || 12;
+
+    return `${formattedHour}:${minutes} ${period}`;
+  };
+
+
+
+
+
+
+
   const profileDetails = [
     {
       label: "Profile Number",
       value: biodata.profileNumber || "Not assigned",
     },
+
     {
       label: "Gender",
       value: biodata.gender || "Not specified",
     },
+
     {
       label: "Age",
       value: biodata.age
         ? `${biodata.age} Years`
         : "Not specified",
     },
+
+    {
+      label: "Date of Birth",
+      value: formatDateOfBirth(biodata.dateOfBirth),
+    },
+
+    {
+      label: "Time of Birth",
+      value: formatTimeOfBirth(biodata.timeOfBirth),
+    },
+
+    {
+      label: "Place of Birth",
+      value: biodata.placeOfBirth?.trim() || "Not specified",
+    },
+
+    {
+      label: "Rashi & Gan",
+      value: biodata.rashiGan?.trim() || "Not specified",
+    },
+
     {
       label: "Height",
       value: biodata.height || "Not specified",
     },
+
     {
       label: "Diet",
       value: biodata.diet || "Not specified",
     },
+
     {
       label: "Caste",
       value: biodata.caste || "Not specified",
     },
+
     {
       label: "Subcaste",
       value: biodata.subCaste || "Not specified",
     },
+
     {
       label: "Mulban",
       value: biodata.mulban?.trim(),
       hideIfEmpty: true,
     },
+
     {
       label: "Marital Status",
       value: biodata.maritalStatus || "Not specified",
     },
+
     {
       label: "Manglik Status",
       value: biodata.manglikStatus || "Not specified",
     },
+
     {
       label: "Qualification",
       value: biodata.education || "Not specified",
     },
+
     {
       label: "Profession",
       value: biodata.occupation || "Not specified",
     },
+
     {
       label: "Annual Income",
       value:
@@ -933,14 +1003,22 @@ I am interested in this profile and am sharing my biodata for further considerat
           ? `₹${biodata.income} Lakh`
           : "Not specified",
     },
+
     {
       label: "City",
       value: biodata.city || "Not specified",
     },
+
     {
       label: "State",
       value: biodata.state || "Not specified",
     },
+
+    {
+      label: "About Family",
+      value: biodata.aboutFamily?.trim() || "Not specified",
+    },
+
     {
       label: "Partner's Preferences",
       value: biodata.partnerPreference || "Not specified",
@@ -948,6 +1026,11 @@ I am interested in this profile and am sharing my biodata for further considerat
   ].filter(
     (detail) => !detail.hideIfEmpty || detail.value
   );
+
+
+
+
+
 
 
   // ======================================================
@@ -970,6 +1053,10 @@ I am interested in this profile and am sharing my biodata for further considerat
 
           <div className="share-card-brand">
             🎊 जायसवाल वैवाहिकी 🎊
+
+            <div className="share-card-admin">
+              एडमिन - 9006129555
+            </div>
           </div>
 
           {biodata.photo && (

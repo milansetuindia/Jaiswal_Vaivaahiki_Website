@@ -10,7 +10,13 @@ function createBiodataDocument(data) {
 
     name: data.name,
     age: Number(data.age),
-    diet: data.diet || "",
+
+    dateOfBirth: data.dateOfBirth || "",
+    timeOfBirth: data.timeOfBirth || "",
+    placeOfBirth: data.placeOfBirth?.trim() || "",
+    rashiGan: data.rashiGan?.trim() || "",
+
+    diet: data.diet || "Not Specified",
 
     income:
       data.income !== undefined &&
@@ -37,12 +43,13 @@ function createBiodataDocument(data) {
 
     contactNumber: data.contactNumber || "",
 
-    maritalStatus: data.maritalStatus || "",
-    manglikStatus: data.manglikStatus || "",
+    maritalStatus: data.maritalStatus || "Unmarried",
+    manglikStatus: data.manglikStatus || "Not Specified",
     caste: data.caste || "",
     subCaste: data.subCaste || "",
     mulban: data.mulban || "",
 
+    aboutFamily: data.aboutFamily?.trim() || "",
     partnerPreference: data.partnerPreference || "",
 
     photo: data.photo,

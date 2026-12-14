@@ -1367,3 +1367,13 @@
   color: #800000;
   margin: 0;
 }
+
+.share-card-admin {
+  font-size: 18px;
+  font-weight: 500;
+  color: #800000;
+  text-align: center;
+  margin-top: 5px;
+  line-height: 1.3;
+}
+

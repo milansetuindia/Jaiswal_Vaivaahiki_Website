@@ -161,6 +161,12 @@ function publicBiodata(doc) {
 
     name: doc.name,
     age: doc.age,
+
+    dateOfBirth: doc.dateOfBirth || "",
+    timeOfBirth: doc.timeOfBirth || "",
+    placeOfBirth: doc.placeOfBirth || "",
+    rashiGan: doc.rashiGan || "",
+
     diet: doc.diet,
     income: doc.income,
     gender: doc.gender,
@@ -176,6 +182,7 @@ function publicBiodata(doc) {
     caste: doc.caste,
     subCaste: doc.subCaste,
     mulban: doc.mulban || "",
+    aboutFamily: doc.aboutFamily || "",
     partnerPreference: doc.partnerPreference || "",
 
     photo: doc.photo,
@@ -229,6 +236,8 @@ function validateSubmission(body, files) {
     "occupation", "contactNumber",
     "maritalStatus", "manglikStatus",
     "caste", "subCaste",
+    "dateOfBirth", "timeOfBirth",
+    "placeOfBirth", "rashiGan",
   ];
 
   for (const field of fields) {
@@ -245,6 +254,35 @@ function validateSubmission(body, files) {
     ) {
       return `${field} is too long.`;
     }
+  }
+
+  if (
+    body.aboutFamily !== undefined &&
+    (
+      typeof body.aboutFamily !== "string" ||
+      body.aboutFamily.length > 500
+    )
+  ) {
+    return "About Family must be within 500 characters.";
+  }
+
+  if (
+    body.dateOfBirth &&
+    (
+      !/^\d{4}-\d{2}-\d{2}$/.test(body.dateOfBirth) ||
+      Number.isNaN(Date.parse(body.dateOfBirth)) ||
+      new Date(body.dateOfBirth).toISOString().slice(0, 10) !== body.dateOfBirth ||
+      new Date(body.dateOfBirth) > new Date()
+    )
+  ) {
+    return "Invalid date of birth.";
+  }
+
+  if (
+    body.timeOfBirth &&
+    !/^([01]\d|2[0-3]):[0-5]\d$/.test(body.timeOfBirth)
+  ) {
+    return "Invalid time of birth.";
   }
 
   if (
@@ -269,8 +307,7 @@ function validateSubmission(body, files) {
 
   const required = [
     "name", "gender", "city", "state",
-    "education",
-    "manglikStatus", "caste",
+    "education", "caste",
   ];
 
   for (const field of required) {
@@ -519,6 +556,12 @@ async function submitUserBiodata(req, res) {
       profileNumber,
       name: req.body.name.trim(),
       age: req.body.age,
+
+      dateOfBirth: req.body.dateOfBirth || "",
+      timeOfBirth: req.body.timeOfBirth || "",
+      placeOfBirth: req.body.placeOfBirth || "",
+      rashiGan: req.body.rashiGan || "",
+
       diet: req.body.diet,
       income: req.body.income,
       gender: req.body.gender,
@@ -534,6 +577,7 @@ async function submitUserBiodata(req, res) {
       caste: req.body.caste,
       subCaste: req.body.subCaste,
       mulban: req.body.mulban || "",
+      aboutFamily: req.body.aboutFamily || "",
       partnerPreference: req.body.partnerPreference || "",
 
       // These values cannot be selected by

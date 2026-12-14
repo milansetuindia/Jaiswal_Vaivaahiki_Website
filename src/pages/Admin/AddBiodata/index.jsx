@@ -12,7 +12,13 @@ function AddBiodata() {
   const [formData, setFormData] = useState({
     name: "",
     age: "",
-    diet: "",
+
+    dateOfBirth: "",
+    timeOfBirth: "",
+    placeOfBirth: "",
+    rashiGan: "",
+
+    diet: "Not Specified",
     income: "",
     gender: "",
     heightFeet: "",
@@ -21,11 +27,12 @@ function AddBiodata() {
     showDownloadPdf: false,
     heightInches: "",
     contactNumber: "",
-    maritalStatus: "",
-    manglikStatus: "",
+    maritalStatus: "Unmarried",
+    manglikStatus: "Not Specified",
     caste: "",
     subCaste: "",
     mulban: "",
+    aboutFamily: "",
     partnerPreference: "",
     city: "",
     state: "",
@@ -133,6 +140,12 @@ function AddBiodata() {
       data.append("caste", formData.caste);
       data.append("subCaste", formData.subCaste);
       data.append("mulban", formData.mulban);
+      data.append("dateOfBirth", formData.dateOfBirth);
+      data.append("timeOfBirth", formData.timeOfBirth);
+      data.append("placeOfBirth", formData.placeOfBirth);
+      data.append("rashiGan", formData.rashiGan);
+      data.append("aboutFamily", formData.aboutFamily);
+
       data.append("partnerPreference", formData.partnerPreference);
       data.append("city", formData.city);
       data.append("state", formData.state);
@@ -183,7 +196,13 @@ function AddBiodata() {
       setFormData({
         name: "",
         age: "",
-        diet: "",
+
+        dateOfBirth: "",
+        timeOfBirth: "",
+        placeOfBirth: "",
+        rashiGan: "",
+
+        diet: "Not Specified",
         income: "",
         gender: "",
         heightFeet: "",
@@ -192,11 +211,12 @@ function AddBiodata() {
         showViewPdf: false,
         showDownloadPdf: false,
         contactNumber: "",
-        maritalStatus: "",
-        manglikStatus: "",
+        maritalStatus: "Unmarried",
+        manglikStatus: "Not Specified",
         caste: "",
         subCaste: "",
         mulban: "",
+        aboutFamily: "",
         partnerPreference: "",
         city: "",
         state: "",
@@ -316,6 +336,80 @@ function AddBiodata() {
               />
 
             </div>
+
+
+            {/* Date of Birth */}
+
+            <div className="form-group">
+              <label htmlFor="dateOfBirth">
+                Date of Birth (Optional)
+              </label>
+
+              <input
+                id="dateOfBirth"
+                name="dateOfBirth"
+                type="date"
+                value={formData.dateOfBirth}
+                onChange={handleChange}
+              />
+            </div>
+
+            {/* Time of Birth */}
+
+            <div className="form-group">
+              <label htmlFor="timeOfBirth">
+                Time of Birth (Optional)
+              </label>
+
+              <input
+                id="timeOfBirth"
+                name="timeOfBirth"
+                type="time"
+                value={formData.timeOfBirth}
+                onChange={handleChange}
+              />
+            </div>
+
+            {/* Place of Birth */}
+
+            <div className="form-group">
+              <label htmlFor="placeOfBirth">
+                Place of Birth (Optional)
+              </label>
+
+              <input
+                id="placeOfBirth"
+                name="placeOfBirth"
+                type="text"
+                placeholder="Not specified"
+                value={formData.placeOfBirth}
+                onChange={handleChange}
+                maxLength={250}
+              />
+            </div>
+
+            {/* Rashi & Gan */}
+
+            <div className="form-group">
+              <label htmlFor="rashiGan">
+                Rashi & Gan (Optional)
+              </label>
+
+              <input
+                id="rashiGan"
+                name="rashiGan"
+                type="text"
+                placeholder="Not specified"
+                value={formData.rashiGan}
+                onChange={handleChange}
+                maxLength={250}
+              />
+            </div>
+
+
+
+
+
 
             <div className="form-group">
 
@@ -694,6 +788,27 @@ function AddBiodata() {
               />
 
             </div>
+
+
+            {/* About Family */}
+
+            <div className="form-group">
+              <label htmlFor="aboutFamily">
+                About Family (Optional)
+              </label>
+
+              <textarea
+                id="aboutFamily"
+                name="aboutFamily"
+                value={formData.aboutFamily}
+                onChange={handleChange}
+                placeholder="Not specified"
+                rows={3}
+                maxLength={500}
+              />
+            </div>
+
+
 
             <div className="form-group">
               <label htmlFor="partnerPreference">

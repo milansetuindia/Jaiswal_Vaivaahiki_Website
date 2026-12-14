@@ -31,7 +31,13 @@ function EditBiodata() {
   const [formData, setFormData] = useState({
     name: "",
     age: "",
-    diet: "",
+
+    dateOfBirth: "",
+    timeOfBirth: "",
+    placeOfBirth: "",
+    rashiGan: "",
+
+    diet: "Not Specified",
     income: "",
     gender: "",
     heightFeet: "",
@@ -40,11 +46,12 @@ function EditBiodata() {
     showViewPdf: true,
     showDownloadPdf: true,
     contactNumber: "",
-    maritalStatus: "",
-    manglikStatus: "",
+    maritalStatus: "Unmarried",
+    manglikStatus: "Not Specified",
     caste: "",
     subCaste: "",
     mulban: "",
+    aboutFamily: "",
     partnerPreference: "",
     city: "",
     state: "",
@@ -136,7 +143,13 @@ function EditBiodata() {
         setFormData({
           name: biodata.name || "",
           age: biodata.age || "",
-          diet: biodata.diet || "",
+
+          dateOfBirth: biodata.dateOfBirth || "",
+          timeOfBirth: biodata.timeOfBirth || "",
+          placeOfBirth: biodata.placeOfBirth || "",
+          rashiGan: biodata.rashiGan || "",
+
+          diet: biodata.diet || "Not Specified",
           income: biodata.income ?? "",
           gender: biodata.gender || "",
           heightFeet: heightFeet,
@@ -146,14 +159,15 @@ function EditBiodata() {
           showDownloadPdf: biodata.showDownloadPdf !== false,
           contactNumber: biodata.contactNumber || "",
           maritalStatus:
-            biodata.maritalStatus || "",
+            biodata.maritalStatus || "Unmarried",
           manglikStatus:
-            biodata.manglikStatus || "",
+            biodata.manglikStatus || "Not Specified",
           caste: biodata.caste || "",
           subCaste: biodata.subCaste || "",
           mulban: biodata.mulban || "",
           city: biodata.city || "",
           state: biodata.state || "",
+          aboutFamily: biodata.aboutFamily || "",
           partnerPreference: biodata.partnerPreference || "",
           education: biodata.education || "",
           occupation: biodata.occupation || "",
@@ -433,6 +447,12 @@ function EditBiodata() {
         "state",
         formData.state
       );
+      data.append("dateOfBirth", formData.dateOfBirth);
+      data.append("timeOfBirth", formData.timeOfBirth);
+      data.append("placeOfBirth", formData.placeOfBirth);
+      data.append("rashiGan", formData.rashiGan);
+      data.append("aboutFamily", formData.aboutFamily);
+
       data.append("partnerPreference", formData.partnerPreference);
 
       data.append(
@@ -792,6 +812,77 @@ function EditBiodata() {
               />
 
             </div>
+
+
+            {/* Date of Birth */}
+
+            <div className="form-group">
+              <label htmlFor="dateOfBirth">
+                Date of Birth (Optional)
+              </label>
+
+              <input
+                id="dateOfBirth"
+                name="dateOfBirth"
+                type="date"
+                value={formData.dateOfBirth}
+                onChange={handleChange}
+              />
+            </div>
+
+            {/* Time of Birth */}
+
+            <div className="form-group">
+              <label htmlFor="timeOfBirth">
+                Time of Birth (Optional)
+              </label>
+
+              <input
+                id="timeOfBirth"
+                name="timeOfBirth"
+                type="time"
+                value={formData.timeOfBirth}
+                onChange={handleChange}
+              />
+            </div>
+
+            {/* Place of Birth */}
+
+            <div className="form-group">
+              <label htmlFor="placeOfBirth">
+                Place of Birth (Optional)
+              </label>
+
+              <input
+                id="placeOfBirth"
+                name="placeOfBirth"
+                type="text"
+                placeholder="Not specified"
+                value={formData.placeOfBirth}
+                onChange={handleChange}
+                maxLength={250}
+              />
+            </div>
+
+            {/* Rashi & Gan */}
+
+            <div className="form-group">
+              <label htmlFor="rashiGan">
+                Rashi & Gan (Optional)
+              </label>
+
+              <input
+                id="rashiGan"
+                name="rashiGan"
+                type="text"
+                placeholder="Not specified"
+                value={formData.rashiGan}
+                onChange={handleChange}
+                maxLength={250}
+              />
+            </div>
+
+
 
             {/* Diet */}
 
@@ -1171,6 +1262,27 @@ function EditBiodata() {
               />
 
             </div>
+
+            {/* About Family */}
+
+            <div className="form-group">
+              <label htmlFor="aboutFamily">
+                About Family (Optional)
+              </label>
+
+              <textarea
+                id="aboutFamily"
+                name="aboutFamily"
+                value={formData.aboutFamily}
+                onChange={handleChange}
+                placeholder="Not specified"
+                rows={3}
+                maxLength={500}
+              />
+            </div>
+
+
+
 
             {/* Partner's Preference */}
 

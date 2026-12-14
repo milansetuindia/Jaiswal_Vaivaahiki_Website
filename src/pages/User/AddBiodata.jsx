@@ -14,19 +14,26 @@ import "./UserPortal.css";
 const initialForm = {
   name: "",
   age: "",
+
+  dateOfBirth: "",
+  timeOfBirth: "",
+  placeOfBirth: "",
+  rashiGan: "",
+
   gender: "",
-  diet: "",
+  diet: "Not Specified",
   income: "",
 
   heightFeet: "",
   heightInches: "",
 
   contactNumber: "",
-  maritalStatus: "",
-  manglikStatus: "",
+  maritalStatus: "Unmarried",
+  manglikStatus: "Not Specified",
   caste: "",
   subCaste: "",
   mulban: "",
+  aboutFamily: "",
   partnerPreference: "",
 
   city: "",
@@ -232,6 +239,10 @@ function AddBiodata() {
       const fields = [
         "name",
         "age",
+        "dateOfBirth",
+        "timeOfBirth",
+        "placeOfBirth",
+        "rashiGan",
         "gender",
         "diet",
         "income",
@@ -241,6 +252,7 @@ function AddBiodata() {
         "caste",
         "subCaste",
         "mulban",
+        "aboutFamily",
         "partnerPreference",
         "city",
         "state",
@@ -391,6 +403,67 @@ function AddBiodata() {
             value={form.age}
             onChange={handleChange}
             required
+          />
+
+
+          {/* Date of Birth */}
+
+          <label htmlFor="userDateOfBirth">
+            Date of Birth (Optional)
+          </label>
+
+          <input
+            id="userDateOfBirth"
+            name="dateOfBirth"
+            type="date"
+            value={form.dateOfBirth}
+            onChange={handleChange}
+          />
+
+          {/* Time of Birth */}
+
+          <label htmlFor="userTimeOfBirth">
+            Time of Birth (Optional)
+          </label>
+
+          <input
+            id="userTimeOfBirth"
+            name="timeOfBirth"
+            type="time"
+            value={form.timeOfBirth}
+            onChange={handleChange}
+          />
+
+          {/* Place of Birth */}
+
+          <label htmlFor="userPlaceOfBirth">
+            Place of Birth (Optional)
+          </label>
+
+          <input
+            id="userPlaceOfBirth"
+            name="placeOfBirth"
+            type="text"
+            value={form.placeOfBirth}
+            onChange={handleChange}
+            placeholder="Not specified"
+            maxLength={250}
+          />
+
+          {/* Rashi & Gan */}
+
+          <label htmlFor="userRashiGan">
+            Rashi & Gan (Optional)
+          </label>
+
+          <input
+            id="userRashiGan"
+            name="rashiGan"
+            type="text"
+            value={form.rashiGan}
+            onChange={handleChange}
+            placeholder="Not specified"
+            maxLength={250}
           />
 
           <label htmlFor="userGender">
@@ -656,6 +729,25 @@ function AddBiodata() {
             onChange={handleChange}
             required
           />
+
+
+          {/* About Family */}
+
+          <label htmlFor="userAboutFamily">
+            About Family (Optional)
+          </label>
+
+          <textarea
+            id="userAboutFamily"
+            name="aboutFamily"
+            value={form.aboutFamily}
+            onChange={handleChange}
+            placeholder="Not specified"
+            rows={3}
+            maxLength={500}
+          />
+
+
 
           <label htmlFor="userPartnerPreference">
             Partner's Preference (Optional)

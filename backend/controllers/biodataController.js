@@ -165,6 +165,10 @@ async function uploadBiodata(
     const {
       name,
       age,
+      dateOfBirth,
+      timeOfBirth,
+      placeOfBirth,
+      rashiGan,
       diet,
       income,
       gender,
@@ -182,8 +186,59 @@ async function uploadBiodata(
       caste,
       subCaste,
       mulban,
+      aboutFamily,
       partnerPreference,
     } = req.body;
+
+    const newOptionalFields = {
+      dateOfBirth: 10,
+      timeOfBirth: 5,
+      placeOfBirth: 250,
+      rashiGan: 250,
+      aboutFamily: 500,
+    };
+
+    for (const [field, maxLength] of Object.entries(newOptionalFields)) {
+      const value = req.body[field];
+
+      if (
+        value !== undefined &&
+        (
+          typeof value !== "string" ||
+          value.length > maxLength
+        )
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid ${field}. Maximum ${maxLength} characters allowed.`,
+        });
+      }
+    }
+
+    if (
+      dateOfBirth &&
+      (
+        !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) ||
+        Number.isNaN(Date.parse(dateOfBirth)) ||
+        new Date(dateOfBirth).toISOString().slice(0, 10) !== dateOfBirth ||
+        new Date(dateOfBirth) > new Date()
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid date of birth.",
+      });
+    }
+
+    if (
+      timeOfBirth &&
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(timeOfBirth)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid time of birth.",
+      });
+    }
 
     if (
       mulban !== undefined &&
@@ -339,6 +394,10 @@ async function uploadBiodata(
         profileNumber,
         name,
         age,
+        dateOfBirth,
+        timeOfBirth,
+        placeOfBirth,
+        rashiGan,
         diet,
         gender,
         height,
@@ -356,6 +415,7 @@ async function uploadBiodata(
         caste,
         subCaste,
         mulban,
+        aboutFamily,
         partnerPreference,
 
         // Cloudinary URLs
@@ -603,6 +663,10 @@ async function updateBiodata(
     const {
       name,
       age,
+      dateOfBirth,
+      timeOfBirth,
+      placeOfBirth,
+      rashiGan,
       diet,
       income,
       gender,
@@ -620,8 +684,60 @@ async function updateBiodata(
       caste,
       subCaste,
       mulban,
+      aboutFamily,
       partnerPreference,
     } = req.body;
+
+
+    const newOptionalFields = {
+      dateOfBirth: 10,
+      timeOfBirth: 5,
+      placeOfBirth: 250,
+      rashiGan: 250,
+      aboutFamily: 500,
+    };
+
+    for (const [field, maxLength] of Object.entries(newOptionalFields)) {
+      const value = req.body[field];
+
+      if (
+        value !== undefined &&
+        (
+          typeof value !== "string" ||
+          value.length > maxLength
+        )
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid ${field}. Maximum ${maxLength} characters allowed.`,
+        });
+      }
+    }
+
+    if (
+      dateOfBirth &&
+      (
+        !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) ||
+        Number.isNaN(Date.parse(dateOfBirth)) ||
+        new Date(dateOfBirth).toISOString().slice(0, 10) !== dateOfBirth ||
+        new Date(dateOfBirth) > new Date()
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid date of birth.",
+      });
+    }
+
+    if (
+      timeOfBirth &&
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(timeOfBirth)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid time of birth.",
+      });
+    }
 
     if (
       mulban !== undefined &&
@@ -669,7 +785,13 @@ async function updateBiodata(
     const updateData = {
       name,
       age: Number(age),
-      diet: diet || "",
+
+      dateOfBirth: dateOfBirth || "",
+      timeOfBirth: timeOfBirth || "",
+      placeOfBirth: placeOfBirth?.trim() || "",
+      rashiGan: rashiGan?.trim() || "",
+
+      diet: diet || "Not Specified",
       income:
         income !== undefined &&
         income !== ""
@@ -692,11 +814,12 @@ async function updateBiodata(
       education: education || "",
       occupation: occupation?.trim() || "Not specified",
       contactNumber: contactNumber || "",
-      maritalStatus: maritalStatus || "",
-      manglikStatus: manglikStatus || "",
+      maritalStatus: maritalStatus || "Unmarried",
+      manglikStatus: manglikStatus || "Not Specified",
       caste: caste || "",
       subCaste: subCaste || "",
       mulban: mulban || "",
+      aboutFamily: aboutFamily?.trim() || "",
       partnerPreference: partnerPreference || "",
       updatedAt: new Date(),
     };
