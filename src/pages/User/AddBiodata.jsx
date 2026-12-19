@@ -802,7 +802,7 @@ function AddBiodata() {
 
 
           <label htmlFor="userContact">
-            Parent / Guardian Contact Number
+            Contact Number
           </label>
 
           <input

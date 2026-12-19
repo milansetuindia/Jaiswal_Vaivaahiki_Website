@@ -162,7 +162,9 @@ function publicBiodata(doc) {
     profileNumber: doc.profileNumber,
 
     name: doc.name,
-    age: doc.age,
+    age: doc.dateOfBirth
+      ? calculateAge(doc.dateOfBirth) || doc.age
+      : doc.age,
 
     dateOfBirth: doc.dateOfBirth || "",
     timeOfBirth: doc.timeOfBirth || "",

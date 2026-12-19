@@ -1,4 +1,10 @@
-function calculateAge(dateOfBirth) {
+export function getTodayDate() {
+  return new Date(
+    Date.now() + 330 * 60 * 1000
+  ).toISOString().slice(0, 10);
+}
+
+export function calculateAge(dateOfBirth) {
   if (
     typeof dateOfBirth !== "string" ||
     !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)
@@ -10,9 +16,7 @@ function calculateAge(dateOfBirth) {
     `${dateOfBirth}T00:00:00Z`
   );
 
-  const today = new Date(
-    Date.now() + 330 * 60 * 1000
-  ).toISOString().slice(0, 10);
+  const today = getTodayDate();
 
   if (
     Number.isNaN(birthDate.getTime()) ||
@@ -32,7 +36,3 @@ function calculateAge(dateOfBirth) {
 
   return age;
 }
-
-module.exports = {
-  calculateAge,
-};

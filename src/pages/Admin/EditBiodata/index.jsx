@@ -1315,7 +1315,7 @@ function EditBiodata() {
             <div className="form-group">
 
               <label htmlFor="contactNumber">
-                Parent / Guardian Contact Number
+                Contact Number
               </label>
 
               <input
