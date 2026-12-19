@@ -4,6 +4,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { adminFetch } from "../../../utils/adminApi";
+import {
+  calculateAge,
+  getTodayDate,
+} from "../../../utils/ageCalculator";
+
 import "./EditBiodata.css";
 
 
@@ -36,6 +41,8 @@ function EditBiodata() {
     timeOfBirth: "",
     placeOfBirth: "",
     rashiGan: "",
+    rashi: "",
+    gan: "",
 
     diet: "Not Specified",
     income: "",
@@ -142,12 +149,16 @@ function EditBiodata() {
 
         setFormData({
           name: biodata.name || "",
-          age: biodata.age || "",
+          age: biodata.dateOfBirth
+            ? calculateAge(biodata.dateOfBirth)
+            : biodata.age || "",
 
           dateOfBirth: biodata.dateOfBirth || "",
           timeOfBirth: biodata.timeOfBirth || "",
           placeOfBirth: biodata.placeOfBirth || "",
           rashiGan: biodata.rashiGan || "",
+          rashi: biodata.rashi || "",
+          gan: biodata.gan || "",
 
           diet: biodata.diet || "Not Specified",
           income: biodata.income ?? "",
@@ -262,10 +273,20 @@ function EditBiodata() {
   const handleChange = (event) => {
     const { name, value } = event.target;
 
-    setFormData((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+    setFormData((previous) => {
+      const updated = {
+        ...previous,
+        [name]: value,
+      };
+
+      if (name === "dateOfBirth") {
+        updated.age = value
+          ? calculateAge(value)
+          : "";
+      }
+
+      return updated;
+    });
   };
 
 
@@ -378,6 +399,18 @@ function EditBiodata() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    const age = formData.dateOfBirth
+      ? calculateAge(formData.dateOfBirth)
+      : Number(formData.age);
+
+    if (
+      !Number.isInteger(age) ||
+      age < 18 ||
+      age > 100
+    ) {
+      setError("Age must be between 18 and 100 years.");
+      return;
+    }
 
     try {
       setSaving(true);
@@ -391,10 +424,7 @@ function EditBiodata() {
         formData.name
       );
 
-      data.append(
-        "age",
-        formData.age
-      );
+      data.append("age", age);
 
       data.append(
         "diet",
@@ -450,7 +480,8 @@ function EditBiodata() {
       data.append("dateOfBirth", formData.dateOfBirth);
       data.append("timeOfBirth", formData.timeOfBirth);
       data.append("placeOfBirth", formData.placeOfBirth);
-      data.append("rashiGan", formData.rashiGan);
+      data.append("rashi", formData.rashi);
+      data.append("gan", formData.gan);
       data.append("aboutFamily", formData.aboutFamily);
 
       data.append("partnerPreference", formData.partnerPreference);
@@ -772,8 +803,6 @@ function EditBiodata() {
 
           <div className="form-grid">
 
-            {/* Full Name */}
-
             <div className="form-group">
 
               <label htmlFor="name">
@@ -791,180 +820,6 @@ function EditBiodata() {
 
             </div>
 
-
-            {/* Age */}
-
-            <div className="form-group">
-
-              <label htmlFor="age">
-                Age
-              </label>
-
-              <input
-                id="age"
-                name="age"
-                type="number"
-                min="18"
-                max="100"
-                value={formData.age}
-                onChange={handleChange}
-                required
-              />
-
-            </div>
-
-
-            {/* Date of Birth */}
-
-            <div className="form-group">
-              <label htmlFor="dateOfBirth">
-                Date of Birth (Optional)
-              </label>
-
-              <input
-                id="dateOfBirth"
-                name="dateOfBirth"
-                type="date"
-                value={formData.dateOfBirth}
-                onChange={handleChange}
-              />
-            </div>
-
-            {/* Time of Birth */}
-
-            <div className="form-group">
-              <label htmlFor="timeOfBirth">
-                Time of Birth (Optional)
-              </label>
-
-              <input
-                id="timeOfBirth"
-                name="timeOfBirth"
-                type="time"
-                value={formData.timeOfBirth}
-                onChange={handleChange}
-              />
-            </div>
-
-            {/* Place of Birth */}
-
-            <div className="form-group">
-              <label htmlFor="placeOfBirth">
-                Place of Birth (Optional)
-              </label>
-
-              <input
-                id="placeOfBirth"
-                name="placeOfBirth"
-                type="text"
-                placeholder="Not specified"
-                value={formData.placeOfBirth}
-                onChange={handleChange}
-                maxLength={250}
-              />
-            </div>
-
-            {/* Rashi & Gan */}
-
-            <div className="form-group">
-              <label htmlFor="rashiGan">
-                Rashi & Gan (Optional)
-              </label>
-
-              <input
-                id="rashiGan"
-                name="rashiGan"
-                type="text"
-                placeholder="Not specified"
-                value={formData.rashiGan}
-                onChange={handleChange}
-                maxLength={250}
-              />
-            </div>
-
-
-
-            {/* Diet */}
-
-            <div className="form-group">
-
-              <label htmlFor="diet">
-                Diet
-              </label>
-
-              <select
-                id="diet"
-                name="diet"
-                value={formData.diet}
-                onChange={handleChange}
-              >
-
-                <option value="">
-                  Select Diet
-                </option>
-
-                <option value="Vegetarian">
-                  Vegetarian
-                </option>
-
-                <option value="Non-Vegetarian">
-                  Non-Vegetarian
-                </option>
-
-                <option value="Not Specified">
-                  Not Specified
-                </option>
-
-              </select>
-
-            </div>
-
-            {/* Annual Income */}
-
-            <div className="form-group">
-
-              <label htmlFor="income">
-                Annual Income (₹ Lakh)
-              </label>
-
-              <input
-                id="income"
-                name="income"
-                type="number"
-                min="0"
-                max="1000"
-                step="0.1"
-                placeholder="e.g. 10"
-                value={formData.income}
-                onChange={handleChange}
-              />
-
-            </div>
-
-            {/* Parent / Guardian Contact Number */}
-
-            <div className="form-group">
-
-              <label htmlFor="contactNumber">
-                Parent / Guardian Contact Number
-              </label>
-
-              <input
-                id="contactNumber"
-                name="contactNumber"
-                type="tel"
-                placeholder="Enter 10-digit WhatsApp number"
-                value={formData.contactNumber}
-                onChange={handleChange}
-                maxLength="10"
-                pattern="[0-9]{10}"
-                inputMode="numeric"
-              />
-
-            </div>
-
-
-            {/* Gender */}
 
             <div className="form-group">
 
@@ -997,9 +852,120 @@ function EditBiodata() {
             </div>
 
 
-            {/* ==================================================
-                HEIGHT - FEET AND INCHES
-            ================================================== */}
+            <div className="form-group">
+              <label htmlFor="age">
+                Age
+              </label>
+
+              <input
+                id="age"
+                name="age"
+                type="number"
+                min="18"
+                max="100"
+                placeholder="Enter age"
+                value={formData.age}
+                onChange={handleChange}
+                readOnly={Boolean(formData.dateOfBirth)}
+                required
+              />
+            </div>
+
+
+            <div className="form-group">
+              <label htmlFor="dateOfBirth">
+                Date of Birth (Optional)
+              </label>
+
+              <input
+                id="dateOfBirth"
+                name="dateOfBirth"
+                type="date"
+                max={getTodayDate()}
+                value={formData.dateOfBirth}
+                onChange={handleChange}
+              />
+            </div>
+
+
+            <div className="form-group">
+              <label htmlFor="timeOfBirth">
+                Time of Birth (Optional)
+              </label>
+
+              <input
+                id="timeOfBirth"
+                name="timeOfBirth"
+                type="time"
+                value={formData.timeOfBirth}
+                onChange={handleChange}
+              />
+            </div>
+
+
+            <div className="form-group">
+              <label htmlFor="placeOfBirth">
+                Place of Birth (Optional)
+              </label>
+
+              <input
+                id="placeOfBirth"
+                name="placeOfBirth"
+                type="text"
+                placeholder="Not specified"
+                value={formData.placeOfBirth}
+                onChange={handleChange}
+                maxLength={250}
+              />
+            </div>
+
+
+            <div className="form-group">
+              <label htmlFor="rashi">
+                Rashi (Optional)
+              </label>
+
+              <input
+                id="rashi"
+                name="rashi"
+                type="text"
+                value={formData.rashi}
+                onChange={handleChange}
+                maxLength={250}
+              />
+            </div>
+
+
+            <div className="form-group">
+              <label htmlFor="gan">
+                Gan (Optional)
+              </label>
+
+              <input
+                id="gan"
+                name="gan"
+                type="text"
+                value={formData.gan}
+                onChange={handleChange}
+                maxLength={250}
+              />
+            </div>
+
+            {/* Legacy Rashi & Gan information */}
+
+            {formData.rashiGan &&
+              (!formData.rashi || !formData.gan) && (
+                <div className="form-group">
+                  <label>Previously Saved Rashi & Gan</label>
+
+                  <input
+                    type="text"
+                    value={formData.rashiGan}
+                    readOnly
+                  />
+                </div>
+            )}
+
 
             <div className="form-group">
 
@@ -1065,8 +1031,39 @@ function EditBiodata() {
             </div>
 
 
+            <div className="form-group">
 
-            {/* Marital Status */}
+              <label htmlFor="diet">
+                Diet
+              </label>
+
+              <select
+                id="diet"
+                name="diet"
+                value={formData.diet}
+                onChange={handleChange}
+              >
+
+                <option value="">
+                  Select Diet
+                </option>
+
+                <option value="Vegetarian">
+                  Vegetarian
+                </option>
+
+                <option value="Non-Vegetarian">
+                  Non-Vegetarian
+                </option>
+
+                <option value="Not Specified">
+                  Not Specified
+                </option>
+
+              </select>
+
+            </div>
+
 
             <div className="form-group">
 
@@ -1109,7 +1106,6 @@ function EditBiodata() {
 
             </div>
 
-            {/* Manglik Status */}
 
             <div className="form-group">
 
@@ -1149,7 +1145,6 @@ function EditBiodata() {
 
             </div>
 
-            {/* Caste */}
 
             <div className="form-group">
 
@@ -1186,8 +1181,6 @@ function EditBiodata() {
             </div>
 
 
-            {/* Sub-caste */}
-
             <div className="form-group">
 
               <label htmlFor="subCaste">
@@ -1204,6 +1197,7 @@ function EditBiodata() {
               />
 
             </div>
+
 
             <div className="form-group">
 
@@ -1224,8 +1218,6 @@ function EditBiodata() {
             </div>
 
 
-            {/* City */}
-
             <div className="form-group">
 
               <label htmlFor="city">
@@ -1245,8 +1237,6 @@ function EditBiodata() {
             </div>
 
 
-            {/* State */}
-
             <div className="form-group">
 
               <label htmlFor="state">
@@ -1265,47 +1255,6 @@ function EditBiodata() {
 
             </div>
 
-            {/* About Family */}
-
-            <div className="form-group">
-              <label htmlFor="aboutFamily">
-                About Family (Optional)
-              </label>
-
-              <textarea
-                id="aboutFamily"
-                name="aboutFamily"
-                value={formData.aboutFamily}
-                onChange={handleChange}
-                placeholder="Not specified"
-                rows={3}
-                maxLength={500}
-              />
-            </div>
-
-
-
-
-            {/* Partner's Preference */}
-
-            <div className="form-group">
-              <label htmlFor="partnerPreference">
-                Partner's Preference
-              </label>
-
-              <textarea
-                id="partnerPreference"
-                name="partnerPreference"
-                value={formData.partnerPreference}
-                onChange={handleChange}
-                placeholder="Enter partner's preference"
-                rows={3}
-                maxLength={500}
-              />
-            </div>
-
-
-            {/* Education */}
 
             <div className="form-group">
 
@@ -1325,8 +1274,6 @@ function EditBiodata() {
             </div>
 
 
-            {/* Occupation */}
-
             <div className="form-group">
 
               <label htmlFor="occupation">
@@ -1343,6 +1290,81 @@ function EditBiodata() {
 
             </div>
 
+
+            <div className="form-group">
+
+              <label htmlFor="income">
+                Annual Income (₹ Lakh)
+              </label>
+
+              <input
+                id="income"
+                name="income"
+                type="number"
+                min="0"
+                max="1000"
+                step="0.1"
+                placeholder="e.g. 10"
+                value={formData.income}
+                onChange={handleChange}
+              />
+
+            </div>
+
+
+            <div className="form-group">
+
+              <label htmlFor="contactNumber">
+                Parent / Guardian Contact Number
+              </label>
+
+              <input
+                id="contactNumber"
+                name="contactNumber"
+                type="tel"
+                placeholder="Enter 10-digit WhatsApp number"
+                value={formData.contactNumber}
+                onChange={handleChange}
+                maxLength="10"
+                pattern="[0-9]{10}"
+                inputMode="numeric"
+              />
+
+            </div>
+
+
+            <div className="form-group">
+              <label htmlFor="aboutFamily">
+                About Family (Optional)
+              </label>
+
+              <textarea
+                id="aboutFamily"
+                name="aboutFamily"
+                value={formData.aboutFamily}
+                onChange={handleChange}
+                placeholder="Not specified"
+                rows={3}
+                maxLength={500}
+              />
+            </div>
+
+
+            <div className="form-group">
+              <label htmlFor="partnerPreference">
+                Partner's Preference
+              </label>
+
+              <textarea
+                id="partnerPreference"
+                name="partnerPreference"
+                value={formData.partnerPreference}
+                onChange={handleChange}
+                placeholder="Enter partner's preference"
+                rows={3}
+                maxLength={500}
+              />
+            </div>
 
             {/* ==================================================
                 PER-PROFILE BUTTON VISIBILITY

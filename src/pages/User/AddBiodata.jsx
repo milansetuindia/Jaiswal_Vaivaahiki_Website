@@ -9,38 +9,48 @@ import {
   userFetch,
 } from "../../utils/userApi";
 
+
+import {
+  calculateAge,
+  getTodayDate,
+} from "../../utils/ageCalculator";
+
+
 import "./UserPortal.css";
 
 const initialForm = {
   name: "",
+  gender: "",
   age: "",
 
   dateOfBirth: "",
   timeOfBirth: "",
   placeOfBirth: "",
-  rashiGan: "",
-
-  gender: "",
-  diet: "Not Specified",
-  income: "",
+  rashi: "",
+  gan: "",
 
   heightFeet: "",
   heightInches: "",
 
-  contactNumber: "",
+  diet: "Not Specified",
   maritalStatus: "Unmarried",
   manglikStatus: "Not Specified",
+
   caste: "",
   subCaste: "",
   mulban: "",
-  aboutFamily: "",
-  partnerPreference: "",
 
   city: "",
   state: "",
   education: "",
   occupation: "",
+  income: "",
+  contactNumber: "",
+
+  aboutFamily: "",
+  partnerPreference: "",
 };
+
 
 function AddBiodata() {
   const navigate = useNavigate();
@@ -121,10 +131,20 @@ function AddBiodata() {
   function handleChange(event) {
     const { name, value } = event.target;
 
-    setForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+    setForm((previous) => {
+      const updated = {
+        ...previous,
+        [name]: value,
+      };
+
+      if (name === "dateOfBirth") {
+        updated.age = value
+          ? calculateAge(value)
+          : "";
+      }
+
+      return updated;
+    });
   }
 
   // ====================================================
@@ -210,6 +230,18 @@ function AddBiodata() {
     event.preventDefault();
 
     setError("");
+    const age = form.dateOfBirth
+      ? calculateAge(form.dateOfBirth)
+      : Number(form.age);
+
+    if (
+      !Number.isInteger(age) ||
+      age < 18 ||
+      age > 100
+    ) {
+      setError("Age must be between 18 and 100 years.");
+      return;
+    }
 
     if (!photo || !pdf) {
       setError(
@@ -238,32 +270,33 @@ function AddBiodata() {
 
       const fields = [
         "name",
+        "gender",
         "age",
         "dateOfBirth",
         "timeOfBirth",
         "placeOfBirth",
-        "rashiGan",
-        "gender",
+        "rashi",
+        "gan",
         "diet",
-        "income",
-        "contactNumber",
         "maritalStatus",
         "manglikStatus",
         "caste",
         "subCaste",
         "mulban",
-        "aboutFamily",
-        "partnerPreference",
         "city",
         "state",
         "education",
         "occupation",
+        "income",
+        "contactNumber",
+        "aboutFamily",
+        "partnerPreference",
       ];
 
       fields.forEach((field) => {
         data.append(
           field,
-          form[field]
+          field === "age" ? age : form[field]
         );
       });
 
@@ -390,81 +423,6 @@ function AddBiodata() {
             required
           />
 
-          <label htmlFor="userAge">
-            Age *
-          </label>
-
-          <input
-            id="userAge"
-            type="number"
-            name="age"
-            min={18}
-            max={100}
-            value={form.age}
-            onChange={handleChange}
-            required
-          />
-
-
-          {/* Date of Birth */}
-
-          <label htmlFor="userDateOfBirth">
-            Date of Birth (Optional)
-          </label>
-
-          <input
-            id="userDateOfBirth"
-            name="dateOfBirth"
-            type="date"
-            value={form.dateOfBirth}
-            onChange={handleChange}
-          />
-
-          {/* Time of Birth */}
-
-          <label htmlFor="userTimeOfBirth">
-            Time of Birth (Optional)
-          </label>
-
-          <input
-            id="userTimeOfBirth"
-            name="timeOfBirth"
-            type="time"
-            value={form.timeOfBirth}
-            onChange={handleChange}
-          />
-
-          {/* Place of Birth */}
-
-          <label htmlFor="userPlaceOfBirth">
-            Place of Birth (Optional)
-          </label>
-
-          <input
-            id="userPlaceOfBirth"
-            name="placeOfBirth"
-            type="text"
-            value={form.placeOfBirth}
-            onChange={handleChange}
-            placeholder="Not specified"
-            maxLength={250}
-          />
-
-          {/* Rashi & Gan */}
-
-          <label htmlFor="userRashiGan">
-            Rashi & Gan (Optional)
-          </label>
-
-          <input
-            id="userRashiGan"
-            name="rashiGan"
-            type="text"
-            value={form.rashiGan}
-            onChange={handleChange}
-            placeholder="Not specified"
-            maxLength={250}
-          />
 
           <label htmlFor="userGender">
             Gender *
@@ -488,60 +446,96 @@ function AddBiodata() {
             </option>
           </select>
 
-          <label htmlFor="userDiet">
-            Diet
-          </label>
 
-          <select
-            id="userDiet"
-            name="diet"
-            value={form.diet}
-            onChange={handleChange}
-          >
-            <option value="">
-              Select Diet
-            </option>
-            <option value="Vegetarian">
-              Vegetarian
-            </option>
-            <option value="Non-Vegetarian">
-              Non-Vegetarian
-            </option>
-            <option value="Not Specified">
-              Not Specified
-            </option>
-          </select>
-
-          <label htmlFor="userIncome">
-            Annual Income (₹ Lakh)
+          <label htmlFor="userAge">
+            Age *
           </label>
 
           <input
-            id="userIncome"
+            id="userAge"
             type="number"
-            name="income"
-            min={0}
-            max={1000}
-            step="0.1"
-            value={form.income}
+            name="age"
+            min={18}
+            max={100}
+            value={form.age}
             onChange={handleChange}
+            readOnly={Boolean(form.dateOfBirth)}
+            placeholder="Enter age"
+            required
           />
 
-          <label htmlFor="userContact">
-            Parent / Guardian Contact Number
+
+          <label htmlFor="userDateOfBirth">
+            Date of Birth (Optional)
           </label>
 
           <input
-            id="userContact"
-            name="contactNumber"
-            type="tel"
-            inputMode="numeric"
-            pattern="[0-9]{10}"
-            maxLength={10}
-            value={form.contactNumber}
+            id="userDateOfBirth"
+            name="dateOfBirth"
+            type="date"
+            max={getTodayDate()}
+            value={form.dateOfBirth}
             onChange={handleChange}
-            placeholder="10-digit contact number"
           />
+
+
+          <label htmlFor="userTimeOfBirth">
+            Time of Birth (Optional)
+          </label>
+
+          <input
+            id="userTimeOfBirth"
+            name="timeOfBirth"
+            type="time"
+            value={form.timeOfBirth}
+            onChange={handleChange}
+          />
+
+
+          <label htmlFor="userPlaceOfBirth">
+            Place of Birth (Optional)
+          </label>
+
+          <input
+            id="userPlaceOfBirth"
+            name="placeOfBirth"
+            type="text"
+            value={form.placeOfBirth}
+            onChange={handleChange}
+            placeholder="Not specified"
+            maxLength={250}
+          />
+
+
+          <label htmlFor="userRashi">
+            Rashi (Optional)
+          </label>
+
+          <input
+            id="userRashi"
+            name="rashi"
+            type="text"
+            value={form.rashi}
+            onChange={handleChange}
+            placeholder="Not specified"
+            maxLength={250}
+          />
+
+
+          <label htmlFor="userGan">
+            Gan (Optional)
+          </label>
+
+          <input
+            id="userGan"
+            name="gan"
+            type="text"
+            value={form.gan}
+            onChange={handleChange}
+            placeholder="Not specified"
+            maxLength={250}
+          />
+
 
           <label>
             Height (Optional)
@@ -598,6 +592,32 @@ function AddBiodata() {
             </select>
           </div>
 
+
+          <label htmlFor="userDiet">
+            Diet
+          </label>
+
+          <select
+            id="userDiet"
+            name="diet"
+            value={form.diet}
+            onChange={handleChange}
+          >
+            <option value="">
+              Select Diet
+            </option>
+            <option value="Vegetarian">
+              Vegetarian
+            </option>
+            <option value="Non-Vegetarian">
+              Non-Vegetarian
+            </option>
+            <option value="Not Specified">
+              Not Specified
+            </option>
+          </select>
+
+
           <label htmlFor="userMarital">
             Marital Status (Optional)
           </label>
@@ -628,6 +648,7 @@ function AddBiodata() {
             </option>
           </select>
 
+
           <label htmlFor="userManglik">
             Manglik Status *
           </label>
@@ -656,6 +677,7 @@ function AddBiodata() {
             </option>
           </select>
 
+
           <label htmlFor="userCaste">
             Caste *
           </label>
@@ -681,6 +703,7 @@ function AddBiodata() {
             </option>
           </select>
 
+
           <label htmlFor="userSubCaste">
             Sub-caste
           </label>
@@ -692,6 +715,7 @@ function AddBiodata() {
             onChange={handleChange}
             maxLength={100}
           />
+
 
           <label htmlFor="userMulban">
             Mulban (Optional)
@@ -707,6 +731,7 @@ function AddBiodata() {
             maxLength={100}
           />
 
+
           <h2>Location and Profession</h2>
 
           <label htmlFor="userCity">
@@ -721,6 +746,7 @@ function AddBiodata() {
             required
           />
 
+
           <label htmlFor="userState">
             State *
           </label>
@@ -734,7 +760,63 @@ function AddBiodata() {
           />
 
 
-          {/* About Family */}
+          <label htmlFor="userEducation">
+            Education *
+          </label>
+
+          <input
+            id="userEducation"
+            name="education"
+            value={form.education}
+            onChange={handleChange}
+            required
+          />
+
+
+          <label htmlFor="userOccupation">
+            Occupation (Optional)
+          </label>
+
+          <input
+            id="userOccupation"
+            name="occupation"
+            value={form.occupation}
+            onChange={handleChange}
+          />
+
+
+          <label htmlFor="userIncome">
+            Annual Income (₹ Lakh)
+          </label>
+
+          <input
+            id="userIncome"
+            type="number"
+            name="income"
+            min={0}
+            max={1000}
+            step="0.1"
+            value={form.income}
+            onChange={handleChange}
+          />
+
+
+          <label htmlFor="userContact">
+            Parent / Guardian Contact Number
+          </label>
+
+          <input
+            id="userContact"
+            name="contactNumber"
+            type="tel"
+            inputMode="numeric"
+            pattern="[0-9]{10}"
+            maxLength={10}
+            value={form.contactNumber}
+            onChange={handleChange}
+            placeholder="10-digit contact number"
+          />
+
 
           <label htmlFor="userAboutFamily">
             About Family (Optional)
@@ -751,7 +833,6 @@ function AddBiodata() {
           />
 
 
-
           <label htmlFor="userPartnerPreference">
             Partner's Preference (Optional)
           </label>
@@ -764,31 +845,6 @@ function AddBiodata() {
             placeholder="Enter partner's preference"
             rows={3}
             maxLength={500}
-          />
-
-
-
-          <label htmlFor="userEducation">
-            Education *
-          </label>
-
-          <input
-            id="userEducation"
-            name="education"
-            value={form.education}
-            onChange={handleChange}
-            required
-          />
-
-          <label htmlFor="userOccupation">
-            Occupation (Optional)
-          </label>
-
-          <input
-            id="userOccupation"
-            name="occupation"
-            value={form.occupation}
-            onChange={handleChange}
           />
 
           <h2>Upload Documents</h2>

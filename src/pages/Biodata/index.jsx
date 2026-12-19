@@ -10,7 +10,9 @@ import {
 import { FaWhatsapp, FaShareAlt } from "react-icons/fa";
 import "./Biodata.css";
 
-
+import {
+  calculateAge,
+} from "../../utils/ageCalculator";
 
 import { toPng } from "html-to-image";
 
@@ -909,6 +911,31 @@ I am interested in this profile and am sharing my biodata for further considerat
 
 
 
+  const displayValue = (value) => {
+    if (value === null || value === undefined) {
+      return "";
+    }
+
+    const text = String(value).trim();
+
+    if (text.toLowerCase() === "not specified") {
+      return "";
+    }
+
+    return text;
+  };
+
+
+  const calculatedAge = calculateAge(
+    biodata.dateOfBirth
+  );
+
+  const currentAge =
+    calculatedAge !== ""
+      ? calculatedAge
+      : biodata.age;
+
+
 
   const profileDetails = [
     {
@@ -923,9 +950,9 @@ I am interested in this profile and am sharing my biodata for further considerat
 
     {
       label: "Age",
-      value: biodata.age
-        ? `${biodata.age} Years`
-        : "Not specified",
+      value: currentAge
+        ? `${currentAge} Years`
+        : "",
     },
 
     {
@@ -944,9 +971,26 @@ I am interested in this profile and am sharing my biodata for further considerat
     },
 
     {
-      label: "Rashi & Gan",
-      value: biodata.rashiGan?.trim() || "Not specified",
+      label: "Rashi",
+      value: biodata.rashi?.trim() || "Not specified",
     },
+
+    {
+      label: "Gan",
+      value: biodata.gan?.trim() || "Not specified",
+    },
+
+    ...(
+      biodata.rashiGan?.trim() &&
+      (!biodata.rashi?.trim() || !biodata.gan?.trim())
+        ? [
+            {
+              label: "Rashi & Gan",
+              value: biodata.rashiGan.trim(),
+            },
+          ]
+        : []
+    ),
 
     {
       label: "Height",
@@ -1023,9 +1067,14 @@ I am interested in this profile and am sharing my biodata for further considerat
       label: "Partner's Preferences",
       value: biodata.partnerPreference || "Not specified",
     },
-  ].filter(
-    (detail) => !detail.hideIfEmpty || detail.value
-  );
+  ]
+    .map((detail) => ({
+      ...detail,
+      value: displayValue(detail.value),
+    }))
+    .filter(
+      (detail) => !detail.hideIfEmpty || detail.value
+    );
 
 
 

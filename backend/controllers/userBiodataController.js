@@ -7,7 +7,9 @@ const {
   createBiodataDocument,
 } = require("../models/Biodata");
 
-
+const {
+  calculateAge,
+} = require("../utils/ageCalculator");
 
 const {
   getBiodataExtension,
@@ -166,6 +168,8 @@ function publicBiodata(doc) {
     timeOfBirth: doc.timeOfBirth || "",
     placeOfBirth: doc.placeOfBirth || "",
     rashiGan: doc.rashiGan || "",
+    rashi: doc.rashi || "",
+    gan: doc.gan || "",
 
     diet: doc.diet,
     income: doc.income,
@@ -238,6 +242,7 @@ function validateSubmission(body, files) {
     "caste", "subCaste",
     "dateOfBirth", "timeOfBirth",
     "placeOfBirth", "rashiGan",
+    "rashi", "gan",
   ];
 
   for (const field of fields) {
@@ -316,7 +321,9 @@ function validateSubmission(body, files) {
     }
   }
 
-  const age = Number(body.age);
+  const age = body.dateOfBirth
+    ? calculateAge(body.dateOfBirth)
+    : Number(body.age);
 
   if (
     !Number.isInteger(age) ||
@@ -555,12 +562,16 @@ async function submitUserBiodata(req, res) {
     const document = createBiodataDocument({
       profileNumber,
       name: req.body.name.trim(),
-      age: req.body.age,
+      age: req.body.dateOfBirth
+        ? calculateAge(req.body.dateOfBirth)
+        : Number(req.body.age),
 
       dateOfBirth: req.body.dateOfBirth || "",
       timeOfBirth: req.body.timeOfBirth || "",
       placeOfBirth: req.body.placeOfBirth || "",
       rashiGan: req.body.rashiGan || "",
+      rashi: req.body.rashi || "",
+      gan: req.body.gan || "",
 
       diet: req.body.diet,
       income: req.body.income,

@@ -11,7 +11,9 @@ const {
   createBiodataDocument,
 } = require("../models/Biodata");
 
-
+const {
+  calculateAge,
+} = require("../utils/ageCalculator");
 
 const {
   getBiodataExtension,
@@ -169,6 +171,8 @@ async function uploadBiodata(
       timeOfBirth,
       placeOfBirth,
       rashiGan,
+      rashi,
+      gan,
       diet,
       income,
       gender,
@@ -195,6 +199,8 @@ async function uploadBiodata(
       timeOfBirth: 5,
       placeOfBirth: 250,
       rashiGan: 250,
+      rashi: 250,
+      gan: 250,
       aboutFamily: 500,
     };
 
@@ -257,11 +263,25 @@ async function uploadBiodata(
     // VALIDATION
     // ==================================================
 
-    if (!name || !age) {
+    const finalAge = dateOfBirth
+      ? calculateAge(dateOfBirth)
+      : Number(age);
+
+    if (!name) {
       return res.status(400).json({
         success: false,
-        message:
-          "Name and age are required",
+        message: "Name is required",
+      });
+    }
+
+    if (
+      !Number.isInteger(finalAge) ||
+      finalAge < 18 ||
+      finalAge > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Age must be between 18 and 100 years.",
       });
     }
 
@@ -393,11 +413,13 @@ async function uploadBiodata(
       createBiodataDocument({
         profileNumber,
         name,
-        age,
+        age: finalAge,
         dateOfBirth,
         timeOfBirth,
         placeOfBirth,
         rashiGan,
+        rashi,
+        gan,
         diet,
         gender,
         height,
@@ -667,6 +689,8 @@ async function updateBiodata(
       timeOfBirth,
       placeOfBirth,
       rashiGan,
+      rashi,
+      gan,
       diet,
       income,
       gender,
@@ -694,6 +718,8 @@ async function updateBiodata(
       timeOfBirth: 5,
       placeOfBirth: 250,
       rashiGan: 250,
+      rashi: 250,
+      gan: 250,
       aboutFamily: 500,
     };
 
@@ -756,10 +782,25 @@ async function updateBiodata(
     // VALIDATION
     // ==================================================
 
-    if (!name || !age) {
+    const finalAge = dateOfBirth
+      ? calculateAge(dateOfBirth)
+      : Number(age);
+
+    if (!name) {
       return res.status(400).json({
         success: false,
-        message: "Name and age are required",
+        message: "Name is required",
+      });
+    }
+
+    if (
+      !Number.isInteger(finalAge) ||
+      finalAge < 18 ||
+      finalAge > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Age must be between 18 and 100 years.",
       });
     }
 
@@ -784,12 +825,25 @@ async function updateBiodata(
 
     const updateData = {
       name,
-      age: Number(age),
+      age: finalAge,
 
       dateOfBirth: dateOfBirth || "",
       timeOfBirth: timeOfBirth || "",
       placeOfBirth: placeOfBirth?.trim() || "",
-      rashiGan: rashiGan?.trim() || "",
+      rashiGan:
+        rashiGan?.trim() ??
+        existingBiodata.rashiGan ??
+        "",
+
+      rashi:
+        rashi?.trim() ??
+        existingBiodata.rashi ??
+        "",
+
+      gan:
+        gan?.trim() ??
+        existingBiodata.gan ??
+        "",
 
       diet: diet || "Not Specified",
       income:

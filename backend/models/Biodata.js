@@ -15,6 +15,8 @@ function createBiodataDocument(data) {
     timeOfBirth: data.timeOfBirth || "",
     placeOfBirth: data.placeOfBirth?.trim() || "",
     rashiGan: data.rashiGan?.trim() || "",
+    rashi: data.rashi?.trim() || "",
+    gan: data.gan?.trim() || "",
 
     diet: data.diet || "Not Specified",
 
