@@ -357,8 +357,17 @@ I am interested in this profile and am sharing my biodata for further considerat
 
           const card = shareCardRef.current;
 
-          const profileName =
-            biodata.profileNumber || "Biodata";
+          const profileName = [
+              biodata.name?.trim() || "Biodata",
+              biodata.education?.trim(),
+            ]
+              .filter(
+                (value) =>
+                  value &&
+                  value.toLowerCase() !== "not specified"
+              )
+              .join(" - ")
+              .replace(/[<>:"/\\|?*]/g, "-");
 
           // Copy profile link
 
@@ -1472,7 +1481,7 @@ I am interested in this profile and am sharing my biodata for further considerat
                   tabIndex={-1}
                 >
                   <span className="share-link-invitation">
-                    Click here:
+                    Click Here:
                   </span>
 
                   <span className="share-link-action">
