@@ -1471,15 +1471,13 @@ I am interested in this profile and am sharing my biodata for further considerat
                   className="share-profile-link"
                   tabIndex={-1}
                 >
-
-                  <span className="share-link-heading">
-                    Click here to send your biodata
+                  <span className="share-link-invitation">
+                    Click here:
                   </span>
 
-                  <span className="share-link-url">
-                    {profileUrl}
+                  <span className="share-link-action">
+                    View Profile &amp; Send Biodata →
                   </span>
-
                 </a>
 
               </div>
