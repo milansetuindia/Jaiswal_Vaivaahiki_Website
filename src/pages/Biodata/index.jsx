@@ -82,6 +82,12 @@ function Biodata() {
   const [sharingProfile, setSharingProfile] =
     useState(false);
 
+   const [readyShare, setReadyShare] = useState(null);
+
+  useEffect(() => {
+    setReadyShare(null);
+  }, [id]);
+
   const profileUrl = biodata?.profileNumber
     ? `https://jaiswal-vaivaahiki.com/p/${encodeURIComponent(
         biodata.profileNumber
@@ -320,80 +326,103 @@ I am interested in this profile and am sharing my biodata for further considerat
     // SHARE BIODATA PROFILE
     // ======================================================
 
-    const handleShareProfile = async (format = "pdf") => {
+    const handleShareProfile = async () => {
 
       if (!biodata || !shareCardRef.current) {
         return;
       }
 
       try {
+
         setSharingProfile(true);
 
-        const card = shareCardRef.current;
+        // Check if the PDF is already prepared
 
-        const profileName =
-          biodata.profileNumber || "Biodata";
+        const isRetry = readyShare?.id === id &&
+          Boolean(readyShare.file);
 
-        // Copy profile link
+        let file = isRetry
+          ? readyShare.file
+          : null;
 
-        let linkCopied = false;
+        let linkCopied = isRetry
+          ? readyShare.linkCopied
+          : false;
 
-        try {
-          await navigator.clipboard.writeText(shareText);
-          linkCopied = true;
-        } catch (error) {
-          console.warn("Clipboard unavailable:", error);
-        }
+        // ==============================================
+        // GENERATE PDF ONLY IF NOT ALREADY PREPARED
+        // ==============================================
 
-        // Wait for fonts
+        if (!file) {
 
-        if (document.fonts) {
-          await document.fonts.ready;
-        }
+          const card = shareCardRef.current;
 
-        // Wait for photographs
+          const profileName =
+            biodata.profileNumber || "Biodata";
 
-        await Promise.all(
-          Array.from(card.querySelectorAll("img"))
-            .map((img) => img.decode())
-        );
+          // Copy profile link
 
-        // Measure card and profile link
+          try {
 
-        const cardRect = card.getBoundingClientRect();
+            await navigator.clipboard.writeText(shareText);
 
-        const clickableLinks = Array.from(
-          card.querySelectorAll(
-            ".share-profile-link, .share-website-link"
-          )
-        ).map((element) => ({
-          rect: element.getBoundingClientRect(),
-          url: element.href,
-        }));
+            linkCopied = true;
 
-        // Generate high-quality profile image
+          } catch (error) {
 
-        const dataUrl = await toPng(card, {
-          pixelRatio: 2,
-          backgroundColor: "#fffaf0",
-          cacheBust: true,
-        });
+            console.warn(
+              "Clipboard unavailable:",
+              error
+            );
 
-        let blob;
-        let mimeType;
-        let extension;
+          }
 
-        // ==========================================
-        // PDF GENERATION
-        // ==========================================
+          // Wait for fonts
 
-        if (format === "pdf") {
+          if (document.fonts) {
+            await document.fonts.ready;
+          }
+
+          // Wait for images and decorative border
+
+          await Promise.all(
+            Array.from(card.querySelectorAll("img"))
+              .map((img) => img.decode())
+          );
+
+          // Measure card
+
+          const cardRect =
+            card.getBoundingClientRect();
+
+          // Collect clickable PDF links
+
+          const clickableLinks = Array.from(
+            card.querySelectorAll(
+              ".share-profile-link, .share-website-link"
+            )
+          ).map((element) => ({
+            rect: element.getBoundingClientRect(),
+            url: element.href,
+          }));
+
+          // Render decorated biodata
+
+          const dataUrl = await toPng(card, {
+            pixelRatio: 2,
+            backgroundColor: "#fffaf0",
+            cacheBust: true,
+          });
+
+          // PDF dimensions
 
           const pdfWidth = 210;
 
           const pdfHeight =
             (cardRect.height / cardRect.width) *
             pdfWidth;
+
+          // Create PDF
 
           const pdf = new jsPDF({
             orientation:
@@ -415,11 +444,10 @@ I am interested in this profile and am sharing my biodata for further considerat
             pdfHeight
           );
 
-          // Make profile link clickable
+          // Make profile and website links clickable
 
-          // Make all profile links clickable inside PDF
-
-          const scale = pdfWidth / cardRect.width;
+          const scale =
+            pdfWidth / cardRect.width;
 
           clickableLinks.forEach(({ rect, url }) => {
 
@@ -428,96 +456,145 @@ I am interested in this profile and am sharing my biodata for further considerat
               (rect.top - cardRect.top) * scale,
               rect.width * scale,
               rect.height * scale,
-              {
-                url,
-              }
+              { url }
             );
 
           });
 
-          blob = pdf.output("blob");
+          const blob = pdf.output("blob");
 
-          mimeType = "application/pdf";
-          extension = "pdf";
+          // Create shareable PDF file
 
-        } else {
+          file = new File(
+            [blob],
+            `${profileName}.pdf`,
+            {
+              type: "application/pdf",
+            }
+          );
 
-          // ========================================
-          // PNG GENERATION
-          // ========================================
+          // Store prepared PDF for another click if needed
 
-          const response = await fetch(dataUrl);
+          setReadyShare({
+            id,
+            file,
+            linkCopied,
+          });
 
-          blob = await response.blob();
-
-          mimeType = "image/png";
-          extension = "png";
         }
 
-        // Create shareable file
-
-        const file = new File(
-          [blob],
-          `${profileName}.${extension}`,
-          {
-            type: mimeType,
-          }
-        );
+        // ==============================================
+        // NATIVE SHARING
+        // ==============================================
 
         const shareData = {
           files: [file],
           text: shareText,
         };
 
-        // Mobile sharing
+        const canSharePdf =
+          typeof navigator.share === "function" &&
+          (
+            typeof navigator.canShare !== "function" ||
+            navigator.canShare({ files: [file] })
+          );
 
-        if (
-          navigator.share &&
-          navigator.canShare?.(shareData)
-        ) {
+        console.log("PDF sharing status:", {
+          canSharePdf,
+          userActivation:
+            navigator.userActivation?.isActive,
+          fileSize: file.size,
+        });
+
+        if (canSharePdf) {
+
+          // Check if original click permission expired
+
+          if (
+            !isRetry &&
+            navigator.userActivation?.isActive === false
+          ) {
+
+            console.log(
+              "PDF prepared. Another click is needed."
+            );
+
+            return;
+
+          }
 
           try {
+
             await navigator.share(shareData);
+
+            setReadyShare(null);
+
             return;
 
           } catch (error) {
 
+            // User cancelled sharing
+
             if (error.name === "AbortError") {
               return;
+            }
+
+            // Sharing permission expired during generation
+
+            if (
+              !isRetry &&
+              error.name === "NotAllowedError"
+            ) {
+
+              console.warn(
+                "Share permission expired. Tap again."
+              );
+
+              return;
+
             }
 
             console.warn(
               "Native sharing failed:",
               error
             );
+
           }
+
         }
 
-        // Download fallback
+        // ==============================================
+        // DOWNLOAD FALLBACK
+        // ==============================================
 
         const downloadUrl =
-          URL.createObjectURL(blob);
+          URL.createObjectURL(file);
 
         const downloadLink =
           document.createElement("a");
 
         downloadLink.href = downloadUrl;
+
         downloadLink.download = file.name;
 
         document.body.appendChild(downloadLink);
 
         downloadLink.click();
 
-        document.body.removeChild(downloadLink);
+        downloadLink.remove();
 
         setTimeout(() => {
+
           URL.revokeObjectURL(downloadUrl);
+
         }, 1000);
+
+        setReadyShare(null);
 
         alert(
           linkCopied
             ? "Profile downloaded. Profile link copied to clipboard."
-            : `Profile downloaded.\nIf interested, click here:\n${profileUrl}`
+            : `Profile downloaded.\nClick here to send your biodata:\n${profileUrl}`
         );
 
       } catch (error) {
@@ -536,8 +613,8 @@ I am interested in this profile and am sharing my biodata for further considerat
         setSharingProfile(false);
 
       }
-    };
 
+    };
 
 
 
@@ -1577,7 +1654,7 @@ I am interested in this profile and am sharing my biodata for further considerat
         <button
           type="button"
           className="profile-share-btn"
-          onClick={() => handleShareProfile("pdf")}
+          onClick={handleShareProfile}
           disabled={sharingProfile}
         >
 
@@ -1586,7 +1663,9 @@ I am interested in this profile and am sharing my biodata for further considerat
           <span>
             {sharingProfile
               ? "Preparing Profile..."
-              : "Share Profile (PDF)"}
+              : readyShare?.id === id
+                ? "Tap to Share PDF"
+                : "Share Profile (PDF)"}
           </span>
 
         </button>
