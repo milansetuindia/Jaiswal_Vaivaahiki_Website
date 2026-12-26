@@ -1377,3 +1377,595 @@
   line-height: 1.3;
 }
 
+
+
+
+/* =====================================================
+   PREMIUM SHAREABLE MATRIMONIAL BIODATA
+===================================================== */
+
+.share-card-wrapper {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  pointer-events: none;
+}
+
+
+/* Main decorative frame */
+
+.share-profile-card {
+  position: relative;
+  width: 740px;
+  box-sizing: border-box;
+  padding: 24px;
+
+  background: #f2e6cb;
+  border: 6px double #ae8b48;
+  border-radius: 4px;
+
+  color: #41372c;
+  font-family: Arial, sans-serif;
+}
+
+
+/* Inner ivory background */
+
+.share-card-inner {
+  position: relative;
+
+  background: #fffdf6;
+
+  padding: 25px;
+
+  border: 1px solid #c6a76c;
+  border-radius: 12px;
+
+  box-sizing: border-box;
+}
+
+
+/* Floral corners */
+
+.share-corner {
+  position: absolute;
+
+  font-family: Georgia, serif;
+  font-size: 42px;
+
+  color: #b08b45;
+  line-height: 1;
+
+  z-index: 2;
+}
+
+.share-corner.top-left {
+  top: 2px;
+  left: 4px;
+}
+
+.share-corner.top-right {
+  top: 2px;
+  right: 4px;
+  transform: scaleX(-1);
+}
+
+.share-corner.bottom-left {
+  bottom: 2px;
+  left: 4px;
+  transform: scaleY(-1);
+}
+
+.share-corner.bottom-right {
+  bottom: 2px;
+  right: 4px;
+  transform: rotate(180deg);
+}
+
+
+/* Decorative ornament */
+
+.share-card-ornament {
+  text-align: center;
+  font-size: 23px;
+  color: #b08b45;
+
+  margin: 5px 0 12px;
+  letter-spacing: 4px;
+}
+
+
+/* Website heading */
+
+.share-card-brand {
+  font-size: 34px;
+  font-weight: 700;
+
+  text-align: center;
+  color: #800000;
+
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+
+/* Admin number */
+
+.share-card-admin {
+  font-size: 17px;
+  font-weight: 500;
+
+  text-align: center;
+  color: #805d35;
+
+  margin: 8px 0 15px;
+}
+
+
+/* Golden separator */
+
+.share-gold-divider {
+  height: 2px;
+  width: 100%;
+
+  margin: 15px 0 20px;
+
+  background: linear-gradient(
+    to right,
+    transparent,
+    #b8934d,
+    transparent
+  );
+}
+
+
+/* Candidate name */
+
+.share-profile-name {
+  font-family: Georgia, serif;
+
+  font-size: 37px;
+  font-weight: 700;
+
+  text-align: center;
+  color: #800000;
+
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+
+/* Profile number */
+
+.share-profile-number {
+  text-align: center;
+
+  font-size: 17px;
+  font-weight: 600;
+
+  color: #705b3d;
+  margin-bottom: 25px;
+}
+
+
+/* Two-column arrangement */
+
+.share-top-section {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.35fr)
+    minmax(0, 1fr);
+
+  gap: 24px;
+
+  align-items: start;
+}
+
+.share-top-section-single {
+  grid-template-columns: 1fr;
+}
+
+.share-top-section-single .share-photo-column {
+  width: 280px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.share-personal-details {
+  min-width: 0;
+}
+
+
+/* Right-side photograph */
+
+.share-photo-column {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 15px;
+}
+
+.share-profile-photo {
+  display: block;
+
+  width: 100%;
+  height: 300px;
+
+  object-fit: contain;
+
+  background: #f9f1e2;
+
+  border: 3px solid #c5a46b;
+  border-radius: 14px;
+
+  box-sizing: border-box;
+
+  margin: 0;
+}
+
+
+/* Section heading */
+
+.share-section-heading {
+  font-family: Georgia, serif;
+
+  font-size: 22px;
+  font-weight: 700;
+
+  color: #800000;
+
+  border-bottom: 1px solid #c6a76c;
+
+  padding-bottom: 7px;
+
+  margin: 0 0 12px;
+}
+
+
+/* Biodata details */
+
+.share-profile-details {
+  text-align: left;
+}
+
+.share-profile-details p {
+  font-size: 17px;
+
+  line-height: 1.5;
+
+  color: #41372c;
+
+  margin: 5px 0;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.share-profile-details strong {
+  font-weight: 700;
+
+  color: #6e3821;
+}
+
+
+/* Additional sections */
+
+.share-detail-section {
+  margin-top: 25px;
+}
+
+
+/* Profile link container */
+
+.share-profile-link {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 13px 10px;
+
+  gap: 8px;
+
+  text-align: center;
+  text-decoration: none;
+
+  background: #f7edd9;
+
+  border: 1px solid #c5a46b;
+  border-radius: 8px;
+
+  color: inherit;
+}
+
+
+/* Link heading */
+
+.share-link-heading {
+  color: #800000;
+
+  font-size: 16px;
+  font-weight: 700;
+
+  line-height: 1.4;
+}
+
+
+/* Website link */
+
+.share-link-url {
+  color: #145da0;
+
+  font-size: 13px;
+
+  text-decoration: underline;
+
+  overflow-wrap: anywhere;
+  word-break: break-word;
+
+  line-height: 1.5;
+}
+
+
+/* Partner preferences */
+
+.share-partner-text {
+  font-size: 17px;
+
+  color: #41372c;
+
+  line-height: 1.6;
+
+  margin: 0;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+
+/* Website footer */
+
+.share-card-footer {
+  text-align: center;
+
+  border-top: 1px solid #c5a46b;
+
+  padding-top: 15px;
+  margin-top: 25px;
+
+  color: #800000;
+
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.share-card-footer .share-card-ornament {
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+
+
+
+
+.share-website-link {
+  display: inline-block;
+
+  font-size: 18px;
+  font-weight: 600;
+
+  color: #145da0;
+
+  text-decoration: underline;
+
+  overflow-wrap: anywhere;
+}
+
+
+
+
+/* Traditional floral biodata border */
+
+.share-profile-card {
+  position: relative;
+  isolation: isolate;
+
+  width: 740px;
+  box-sizing: border-box;
+
+  padding: 44px 65px 48px;
+
+  background: #faf8ee;
+  border: none;
+  border-radius: 0;
+}
+
+/* Decorative border image */
+
+.share-border-image {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: fill;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Inner biodata content */
+
+.share-card-inner {
+  position: relative;
+  z-index: 1;
+
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+/* Om with golden lines on both sides */
+
+.share-om-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.share-om-symbol {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #a68b49;
+}
+.share-om-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.share-om-line {
+  display: block;
+  width: 65px;
+  height: 2px;
+  background: #ad9459;
+}
+
+/* Website title */
+
+.share-card-brand {
+  font-size: 30px;
+  font-weight: 700;
+  text-align: center;
+  color: #800000;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* Community names */
+
+.share-card-community {
+  font-size: 19px;
+  font-weight: 600;
+
+  text-align: center;
+  color: #75613b;
+
+  margin: 7px 0 12px;
+  letter-spacing: 1px;
+}
+
+/* Golden divider */
+
+.share-gold-divider {
+  height: 1px;
+
+  margin: 15px 0 18px;
+
+  background: linear-gradient(
+    to right,
+    transparent,
+    #b69a57,
+    transparent
+  );
+}
+
+/* Name on left, profile number on right */
+
+.share-identity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+  padding-bottom: 12px;
+  margin-bottom: 22px;
+
+  border-bottom: 1px solid #c5af76;
+}
+
+.share-profile-name {
+  flex: 1;
+  min-width: 0;
+
+  font-family: Georgia, serif;
+  font-size: 34px;
+  font-weight: 700;
+
+  color: #800000;
+  text-align: left;
+
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.share-profile-number {
+  flex-shrink: 0;
+
+  font-size: 17px;
+  font-weight: 700;
+
+  text-align: right;
+  color: #625438;
+
+  white-space: nowrap;
+  margin: 0;
+}
+
+/* Link heading below the profile picture */
+
+.share-link-heading {
+  font-size: 16px;
+  font-weight: 700;
+  color: #800000;
+  text-align: center;
+}
+
+/* Website footer */
+
+.share-card-footer {
+  text-align: center;
+
+  border-top: 1px solid #c5af76;
+
+  padding-top: 12px;
+  margin-top: 24px;
+  margin-bottom: 10px;
+}
+
+.share-website-link {
+  font-size: 17px;
+  font-weight: 600;
+  color: #145da0;
+  text-decoration: underline;
+}
+
+
+
+/* Profile photo in shared biodata PDF */
+
+.share-profile-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+
+  object-fit: cover;
+  object-position: center;
+}
+
+

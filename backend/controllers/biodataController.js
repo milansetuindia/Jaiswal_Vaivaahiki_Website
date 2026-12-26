@@ -190,7 +190,14 @@ async function uploadBiodata(
       caste,
       subCaste,
       mulban,
+      ajavar,
+      nanavar,
+      fatherOccupation,
+      motherOccupation,
+      siblings,
       aboutFamily,
+      nativePlace,
+      currentLocation,
       partnerPreference,
     } = req.body;
 
@@ -201,7 +208,14 @@ async function uploadBiodata(
       rashiGan: 250,
       rashi: 250,
       gan: 250,
+      ajavar: 100,
+      nanavar: 100,
+      fatherOccupation: 250,
+      motherOccupation: 250,
+      siblings: 500,
       aboutFamily: 500,
+      nativePlace: 250,
+      currentLocation: 250,
     };
 
     for (const [field, maxLength] of Object.entries(newOptionalFields)) {
@@ -265,19 +279,37 @@ async function uploadBiodata(
 
     const finalAge = dateOfBirth
       ? calculateAge(dateOfBirth)
-      : Number(age);
+      : String(age ?? "").trim() === ""
+        ? null
+        : Number(age);
 
-    if (!name) {
+    if (
+      typeof name !== "string" ||
+      !name.trim()
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Name is required",
+        message: "Full Name is required.",
       });
     }
 
     if (
-      !Number.isInteger(finalAge) ||
-      finalAge < 18 ||
-      finalAge > 100
+      typeof contactNumber !== "string" ||
+      !/^\d{10}$/.test(contactNumber)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid 10-digit WhatsApp number is required.",
+      });
+    }
+
+    if (
+      finalAge !== null &&
+      (
+        !Number.isInteger(finalAge) ||
+        finalAge < 18 ||
+        finalAge > 100
+      )
     ) {
       return res.status(400).json({
         success: false,
@@ -437,7 +469,12 @@ async function uploadBiodata(
         caste,
         subCaste,
         mulban,
+        ajavar,
+        nanavar,
+        fatherOccupation,
         aboutFamily,
+        nativePlace,
+        currentLocation,
         partnerPreference,
 
         // Cloudinary URLs
@@ -784,19 +821,37 @@ async function updateBiodata(
 
     const finalAge = dateOfBirth
       ? calculateAge(dateOfBirth)
-      : Number(age);
+      : String(age ?? "").trim() === ""
+        ? null
+        : Number(age);
 
-    if (!name) {
+    if (
+      typeof name !== "string" ||
+      !name.trim()
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Name is required",
+        message: "Full Name is required.",
       });
     }
 
     if (
-      !Number.isInteger(finalAge) ||
-      finalAge < 18 ||
-      finalAge > 100
+      typeof contactNumber !== "string" ||
+      !/^\d{10}$/.test(contactNumber)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid 10-digit WhatsApp number is required.",
+      });
+    }
+
+    if (
+      finalAge !== null &&
+      (
+        !Number.isInteger(finalAge) ||
+        finalAge < 18 ||
+        finalAge > 100
+      )
     ) {
       return res.status(400).json({
         success: false,
@@ -873,7 +928,31 @@ async function updateBiodata(
       caste: caste || "",
       subCaste: subCaste || "",
       mulban: mulban || "",
-      aboutFamily: aboutFamily?.trim() || "",
+
+      ajavar:
+        (ajavar ?? existingBiodata.ajavar)?.trim() || "",
+
+      nanavar:
+        (nanavar ?? existingBiodata.nanavar)?.trim() || "",
+
+      fatherOccupation:
+        (fatherOccupation ?? existingBiodata.fatherOccupation)?.trim() || "",
+
+      motherOccupation:
+        (motherOccupation ?? existingBiodata.motherOccupation)?.trim() || "",
+
+      siblings:
+       (siblings ?? existingBiodata.siblings)?.trim() || "",
+
+      aboutFamily:
+        (aboutFamily ?? existingBiodata.aboutFamily)?.trim() || "",
+
+      nativePlace:
+        (nativePlace ?? existingBiodata.nativePlace)?.trim() || "",
+
+      currentLocation:
+        (currentLocation ?? existingBiodata.currentLocation)?.trim() || "",
+
       partnerPreference: partnerPreference || "",
       updatedAt: new Date(),
     };

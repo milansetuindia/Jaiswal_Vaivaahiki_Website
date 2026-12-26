@@ -113,6 +113,11 @@ function AppRoutes() {
           element={<Biodata />}
         />
 
+        <Route
+          path="/p/:id"
+          element={<Biodata />}
+        />
+
         {/* =========================================
             NEW USER REGISTRATION / LOGIN
         ========================================= */}

@@ -14,7 +14,7 @@ import {
   calculateAge,
   getTodayDate,
 } from "../../utils/ageCalculator";
-
+import PhotoCrop from "../../components/PhotoCrop";
 
 import "./UserPortal.css";
 
@@ -39,6 +39,8 @@ const initialForm = {
   caste: "",
   subCaste: "",
   mulban: "",
+  ajavar: "",
+  nanavar: "",
 
   city: "",
   state: "",
@@ -47,7 +49,11 @@ const initialForm = {
   income: "",
   contactNumber: "",
 
-  aboutFamily: "",
+  fatherOccupation: "",
+  motherOccupation: "",
+  siblings: "",
+  nativePlace: "",
+  currentLocation: "",
   partnerPreference: "",
 };
 
@@ -230,14 +236,29 @@ function AddBiodata() {
     event.preventDefault();
 
     setError("");
+    if (!form.name.trim()) {
+      setError("Full Name is required.");
+      return;
+    }
+
+    if (!/^\d{10}$/.test(form.contactNumber)) {
+      setError("Please enter a valid 10-digit WhatsApp number.");
+      return;
+    }
+
     const age = form.dateOfBirth
       ? calculateAge(form.dateOfBirth)
-      : Number(form.age);
+      : String(form.age ?? "").trim() === ""
+        ? ""
+        : Number(form.age);
 
     if (
-      !Number.isInteger(age) ||
-      age < 18 ||
-      age > 100
+      (form.dateOfBirth || age !== "") &&
+      (
+        !Number.isInteger(age) ||
+        age < 18 ||
+        age > 100
+      )
     ) {
       setError("Age must be between 18 and 100 years.");
       return;
@@ -283,13 +304,19 @@ function AddBiodata() {
         "caste",
         "subCaste",
         "mulban",
+        "ajavar",
+        "nanavar",
         "city",
         "state",
         "education",
         "occupation",
         "income",
         "contactNumber",
-        "aboutFamily",
+        "fatherOccupation",
+        "motherOccupation",
+        "siblings",
+        "nativePlace",
+        "currentLocation",
         "partnerPreference",
       ];
 
@@ -433,7 +460,7 @@ function AddBiodata() {
             name="gender"
             value={form.gender}
             onChange={handleChange}
-            required
+
           >
             <option value="">
               Select Gender
@@ -461,7 +488,7 @@ function AddBiodata() {
             onChange={handleChange}
             readOnly={Boolean(form.dateOfBirth)}
             placeholder="Enter age"
-            required
+
           />
 
 
@@ -658,7 +685,7 @@ function AddBiodata() {
             name="manglikStatus"
             value={form.manglikStatus}
             onChange={handleChange}
-            required
+
           >
             <option value="">
               Select Manglik Status
@@ -679,29 +706,25 @@ function AddBiodata() {
 
 
           <label htmlFor="userCaste">
-            Caste *
+            Caste
           </label>
 
-          <select
+          <input
+            type="text"
             id="userCaste"
             name="caste"
+            list="userCasteOptions"
             value={form.caste}
             onChange={handleChange}
-            required
-          >
-            <option value="">
-              Select Caste
-            </option>
-            <option value="Kalar">
-              Kalar
-            </option>
-            <option value="Kalwar">
-              Kalwar
-            </option>
-            <option value="Kalal">
-              Kalal
-            </option>
-          </select>
+            placeholder="Select or enter caste"
+            maxLength={100}
+          />
+
+          <datalist id="userCasteOptions">
+            <option value="Kalar" />
+            <option value="Kalwar" />
+            <option value="Kalal" />
+          </datalist>
 
 
           <label htmlFor="userSubCaste">
@@ -731,6 +754,34 @@ function AddBiodata() {
             maxLength={100}
           />
 
+          <label htmlFor="userAjavar">
+            Ajavar (Optional)
+          </label>
+
+          <input
+            type="text"
+            id="userAjavar"
+            name="ajavar"
+            value={form.ajavar}
+            onChange={handleChange}
+            placeholder="Enter Ajavar"
+            maxLength={100}
+          />
+
+          <label htmlFor="userNanavar">
+            Nanavar (Optional)
+          </label>
+
+          <input
+            type="text"
+            id="userNanavar"
+            name="nanavar"
+            value={form.nanavar}
+            onChange={handleChange}
+            placeholder="Enter Nanavar"
+            maxLength={100}
+          />
+
 
           <h2>Location and Profession</h2>
 
@@ -743,7 +794,7 @@ function AddBiodata() {
             name="city"
             value={form.city}
             onChange={handleChange}
-            required
+
           />
 
 
@@ -756,7 +807,7 @@ function AddBiodata() {
             name="state"
             value={form.state}
             onChange={handleChange}
-            required
+
           />
 
 
@@ -769,7 +820,7 @@ function AddBiodata() {
             name="education"
             value={form.education}
             onChange={handleChange}
-            required
+
           />
 
 
@@ -802,7 +853,7 @@ function AddBiodata() {
 
 
           <label htmlFor="userContact">
-            Contact Number
+            WhatsApp Number
           </label>
 
           <input
@@ -815,21 +866,78 @@ function AddBiodata() {
             value={form.contactNumber}
             onChange={handleChange}
             placeholder="10-digit contact number"
+            required
           />
 
 
-          <label htmlFor="userAboutFamily">
-            About Family (Optional)
+          <label htmlFor="userFatherOccupation">
+            Father's Occupation (Optional)
+          </label>
+
+          <input
+            type="text"
+            id="userFatherOccupation"
+            name="fatherOccupation"
+            value={form.fatherOccupation}
+            onChange={handleChange}
+            placeholder="Enter father's occupation"
+            maxLength={250}
+          />
+
+          <label htmlFor="userMotherOccupation">
+            Mother's Occupation (Optional)
+          </label>
+
+          <input
+            type="text"
+            id="userMotherOccupation"
+            name="motherOccupation"
+            value={form.motherOccupation}
+            onChange={handleChange}
+            placeholder="Enter Mother's Occupation"
+            maxLength={250}
+          />
+
+          <label htmlFor="userSiblings">
+            Siblings (Optional)
           </label>
 
           <textarea
-            id="userAboutFamily"
-            name="aboutFamily"
-            value={form.aboutFamily}
+            id="userSiblings"
+            name="siblings"
+            value={form.siblings}
             onChange={handleChange}
-            placeholder="Not specified"
+            placeholder="e.g. 1 elder brother, 1 younger sister"
             rows={3}
             maxLength={500}
+          />
+
+          <label htmlFor="userNativePlace">
+            Native Place (Optional)
+          </label>
+
+          <input
+            type="text"
+            id="userNativePlace"
+            name="nativePlace"
+            value={form.nativePlace}
+            onChange={handleChange}
+            placeholder="Enter native place"
+            maxLength={250}
+          />
+
+          <label htmlFor="userCurrentLocation">
+            Current Location (Optional)
+          </label>
+
+          <input
+            type="text"
+            id="userCurrentLocation"
+            name="currentLocation"
+            value={form.currentLocation}
+            onChange={handleChange}
+            placeholder="Enter current city and state"
+            maxLength={250}
           />
 
 
@@ -853,12 +961,10 @@ function AddBiodata() {
             Profile Photo *
           </label>
 
-          <input
+          <PhotoCrop
             id="userPhoto"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={handlePhoto}
-            required
+            file={photo}
+            onChange={setPhoto}
           />
 
           <label htmlFor="userPdf">

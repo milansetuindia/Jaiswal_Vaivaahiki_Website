@@ -8,8 +8,14 @@ function createBiodataDocument(data) {
     profileNumber: data.profileNumber,
 
 
-    name: data.name,
-    age: Number(data.age),
+    name: data.name.trim(),
+
+    age:
+      data.age === undefined ||
+      data.age === null ||
+      String(data.age).trim() === ""
+        ? null
+        : Number(data.age),
 
     dateOfBirth: data.dateOfBirth || "",
     timeOfBirth: data.timeOfBirth || "",
@@ -50,8 +56,16 @@ function createBiodataDocument(data) {
     caste: data.caste || "",
     subCaste: data.subCaste || "",
     mulban: data.mulban || "",
+    ajavar: data.ajavar?.trim() || "",
+    nanavar: data.nanavar?.trim() || "",
 
+    fatherOccupation: data.fatherOccupation?.trim() || "",
+    motherOccupation: data.motherOccupation?.trim() || "",
+    siblings: data.siblings?.trim() || "",
     aboutFamily: data.aboutFamily?.trim() || "",
+    nativePlace: data.nativePlace?.trim() || "",
+    currentLocation: data.currentLocation?.trim() || "",
+
     partnerPreference: data.partnerPreference || "",
 
     photo: data.photo,

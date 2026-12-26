@@ -188,7 +188,13 @@ function publicBiodata(doc) {
     caste: doc.caste,
     subCaste: doc.subCaste,
     mulban: doc.mulban || "",
-    aboutFamily: doc.aboutFamily || "",
+    ajavar: doc.ajavar || "",
+    nanavar: doc.nanavar || "",
+    fatherOccupation: doc.fatherOccupation || "",
+    motherOccupation: doc.motherOccupation || "",
+    siblings: doc.siblings || "",
+    nativePlace: doc.nativePlace || "",
+    currentLocation: doc.currentLocation || "",
     partnerPreference: doc.partnerPreference || "",
 
     photo: doc.photo,
@@ -312,9 +318,34 @@ function validateSubmission(body, files) {
     return "Mulban must be within 100 characters.";
   }
 
+  const additionalOptionalFields = {
+    ajavar: 100,
+    nanavar: 100,
+    fatherOccupation: 250,
+    motherOccupation: 250,
+    siblings: 500,
+    nativePlace: 250,
+    currentLocation: 250,
+  };
+
+  for (const [field, maxLength] of Object.entries(
+    additionalOptionalFields
+  )) {
+    const value = body[field];
+
+    if (
+      value !== undefined &&
+      (
+        typeof value !== "string" ||
+        value.length > maxLength
+      )
+    ) {
+      return `Invalid ${field}. Maximum ${maxLength} characters allowed.`;
+    }
+  }
+
   const required = [
-    "name", "gender", "city", "state",
-    "education", "caste",
+    "name", "contactNumber",
   ];
 
   for (const field of required) {
@@ -325,12 +356,17 @@ function validateSubmission(body, files) {
 
   const age = body.dateOfBirth
     ? calculateAge(body.dateOfBirth)
-    : Number(body.age);
+    : String(body.age ?? "").trim() === ""
+      ? null
+      : Number(body.age);
 
   if (
-    !Number.isInteger(age) ||
-    age < 18 ||
-    age > 100
+    age !== null &&
+    (
+      !Number.isInteger(age) ||
+      age < 18 ||
+      age > 100
+    )
   ) {
     return "Age must be between 18 and 100.";
   }
@@ -357,10 +393,10 @@ function validateSubmission(body, files) {
   }
 
   if (
-    body.contactNumber &&
+    typeof body.contactNumber !== "string" ||
     !/^\d{10}$/.test(body.contactNumber)
   ) {
-    return "Contact number must contain 10 digits.";
+    return "A valid 10-digit WhatsApp number is required.";
   }
 
   if (
@@ -566,7 +602,9 @@ async function submitUserBiodata(req, res) {
       name: req.body.name.trim(),
       age: req.body.dateOfBirth
         ? calculateAge(req.body.dateOfBirth)
-        : Number(req.body.age),
+        : String(req.body.age ?? "").trim() === ""
+          ? null
+          : Number(req.body.age),
 
       dateOfBirth: req.body.dateOfBirth || "",
       timeOfBirth: req.body.timeOfBirth || "",
@@ -590,7 +628,14 @@ async function submitUserBiodata(req, res) {
       caste: req.body.caste,
       subCaste: req.body.subCaste,
       mulban: req.body.mulban || "",
+      ajavar: req.body.ajavar || "",
+      nanavar: req.body.nanavar || "",
+      fatherOccupation: req.body.fatherOccupation || "",
+      motherOccupation: req.body.motherOccupation || "",
+      siblings: req.body.siblings || "",
       aboutFamily: req.body.aboutFamily || "",
+      nativePlace: req.body.nativePlace || "",
+      currentLocation: req.body.currentLocation || "",
       partnerPreference: req.body.partnerPreference || "",
 
       // These values cannot be selected by
@@ -867,17 +912,38 @@ async function getPublicBiodatas(req, res) {
 
 async function getPublicBiodataById(req, res) {
   try {
-    if (!ObjectId.isValid(req.params.id)) {
+
+    const id = req.params.id.trim();
+
+    let profileFilter;
+
+    if (/^[a-fA-F0-9]{24}$/.test(id)) {
+
+      // Original MongoDB ID
+      profileFilter = {
+        _id: new ObjectId(id),
+      };
+
+    } else if (/^JV-\d+$/i.test(id)) {
+
+      // Short profile number
+      profileFilter = {
+        profileNumber: id.toUpperCase(),
+      };
+
+    } else {
+
       return res.status(400).json({
         success: false,
         message: "Invalid biodata ID.",
       });
+
     }
 
     const doc = await req.app.locals.db
       .collection("biodatas")
       .findOne({
-        _id: new ObjectId(req.params.id),
+        ...profileFilter,
         ...publicFilter,
       });
 
@@ -892,7 +958,9 @@ async function getPublicBiodataById(req, res) {
       success: true,
       biodata: publicBiodata(doc),
     });
+
   } catch (error) {
+
     console.error(error);
 
     return res.status(500).json({

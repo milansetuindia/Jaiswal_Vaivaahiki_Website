@@ -10,7 +10,7 @@ import {
 } from "../../../utils/ageCalculator";
 
 import "./EditBiodata.css";
-
+import PhotoCrop from "../../../components/PhotoCrop";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -58,7 +58,13 @@ function EditBiodata() {
     caste: "",
     subCaste: "",
     mulban: "",
-    aboutFamily: "",
+    ajavar: "",
+    nanavar: "",
+    fatherOccupation: "",
+    motherOccupation: "",
+    siblings: "",
+    nativePlace: "",
+    currentLocation: "",
     partnerPreference: "",
     city: "",
     state: "",
@@ -176,9 +182,16 @@ function EditBiodata() {
           caste: biodata.caste || "",
           subCaste: biodata.subCaste || "",
           mulban: biodata.mulban || "",
+          ajavar: biodata.ajavar || "",
+          nanavar: biodata.nanavar || "",
           city: biodata.city || "",
           state: biodata.state || "",
+          fatherOccupation: biodata.fatherOccupation || "",
+          motherOccupation: biodata.motherOccupation || "",
+          siblings: biodata.siblings || "",
           aboutFamily: biodata.aboutFamily || "",
+          nativePlace: biodata.nativePlace || "",
+          currentLocation: biodata.currentLocation || "",
           partnerPreference: biodata.partnerPreference || "",
           education: biodata.education || "",
           occupation: biodata.occupation || "",
@@ -399,18 +412,44 @@ function EditBiodata() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const age = formData.dateOfBirth
-      ? calculateAge(formData.dateOfBirth)
+
+    if (!formData.name.trim()) {
+      alert("Full Name is required.");
+      return;
+    }
+
+  if (!/^\d{10}$/.test(formData.contactNumber)) {
+    setError("Please enter a valid 10-digit WhatsApp number.");
+    return;
+  }
+
+  const age = formData.dateOfBirth
+    ? calculateAge(formData.dateOfBirth)
+    : String(formData.age ?? "").trim() === ""
+      ? ""
       : Number(formData.age);
 
-    if (
+  if (
+   (formData.dateOfBirth || age !== "") &&
+    (
       !Number.isInteger(age) ||
       age < 18 ||
       age > 100
-    ) {
-      setError("Age must be between 18 and 100 years.");
-      return;
-    }
+    )
+  ) {
+    setError("Age must be between 18 and 100 years.");
+    return;
+  }
+
+  if (!currentPhoto && !photo) {
+    setError("Please upload a profile photo.");
+    return;
+  }
+
+  if (!currentPdf && !pdf) {
+    setError("Please upload a biodata document.");
+    return;
+  }
 
     try {
       setSaving(true);
@@ -467,6 +506,8 @@ function EditBiodata() {
       data.append("caste", formData.caste);
       data.append("subCaste", formData.subCaste);
       data.append("mulban", formData.mulban);
+      data.append("ajavar", formData.ajavar);
+      data.append("nanavar", formData.nanavar);
 
       data.append(
         "city",
@@ -482,7 +523,11 @@ function EditBiodata() {
       data.append("placeOfBirth", formData.placeOfBirth);
       data.append("rashi", formData.rashi);
       data.append("gan", formData.gan);
-      data.append("aboutFamily", formData.aboutFamily);
+      data.append("fatherOccupation", formData.fatherOccupation);
+      data.append("motherOccupation", formData.motherOccupation);
+      data.append("siblings", formData.siblings);
+      data.append("nativePlace", formData.nativePlace);
+      data.append("currentLocation", formData.currentLocation);
 
       data.append("partnerPreference", formData.partnerPreference);
 
@@ -832,7 +877,7 @@ function EditBiodata() {
                 name="gender"
                 value={formData.gender}
                 onChange={handleChange}
-                required
+
               >
 
                 <option value="">
@@ -867,7 +912,7 @@ function EditBiodata() {
                 value={formData.age}
                 onChange={handleChange}
                 readOnly={Boolean(formData.dateOfBirth)}
-                required
+
               />
             </div>
 
@@ -1118,7 +1163,7 @@ function EditBiodata() {
                 name="manglikStatus"
                 value={formData.manglikStatus}
                 onChange={handleChange}
-                required
+
               >
 
                 <option value="">
@@ -1152,31 +1197,22 @@ function EditBiodata() {
                 Caste
               </label>
 
-              <select
+              <input
+                type="text"
                 id="caste"
                 name="caste"
+                list="casteOptions"
                 value={formData.caste}
                 onChange={handleChange}
-                required
-              >
+                placeholder="Select or enter caste"
+                maxLength={100}
+              />
 
-                <option value="">
-                  Select caste
-                </option>
-
-                <option value="Kalar">
-                  Kalar
-                </option>
-
-                <option value="Kalwar">
-                  Kalwar
-                </option>
-
-                <option value="Kalal">
-                  Kalal
-                </option>
-
-              </select>
+              <datalist id="casteOptions">
+                <option value="Kalar" />
+                <option value="Kalwar" />
+                <option value="Kalal" />
+              </datalist>
 
             </div>
 
@@ -1217,6 +1253,38 @@ function EditBiodata() {
 
             </div>
 
+            <div className="form-group">
+              <label htmlFor="ajavar">
+                Ajavar (Optional)
+              </label>
+
+              <input
+                type="text"
+                id="ajavar"
+                name="ajavar"
+                value={formData.ajavar}
+                onChange={handleChange}
+                placeholder="Enter Ajavar"
+                maxLength={100}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="nanavar">
+                Nanavar (Optional)
+              </label>
+
+              <input
+                type="text"
+                id="nanavar"
+                name="nanavar"
+                value={formData.nanavar}
+                onChange={handleChange}
+                placeholder="Enter Nanavar"
+                maxLength={100}
+              />
+            </div>
+
 
             <div className="form-group">
 
@@ -1231,7 +1299,7 @@ function EditBiodata() {
                 placeholder="e.g. Patna"
                 value={formData.city}
                 onChange={handleChange}
-                required
+
               />
 
             </div>
@@ -1250,7 +1318,7 @@ function EditBiodata() {
                 placeholder="e.g. Bihar"
                 value={formData.state}
                 onChange={handleChange}
-                required
+
               />
 
             </div>
@@ -1268,7 +1336,7 @@ function EditBiodata() {
                 type="text"
                 value={formData.education}
                 onChange={handleChange}
-                required
+
               />
 
             </div>
@@ -1334,18 +1402,86 @@ function EditBiodata() {
 
 
             <div className="form-group">
-              <label htmlFor="aboutFamily">
-                About Family (Optional)
+              <label htmlFor="fatherOccupation">
+                Father's Occupation (Optional)
+              </label>
+
+              <input
+                type="text"
+                id="fatherOccupation"
+                name="fatherOccupation"
+                value={formData.fatherOccupation}
+                onChange={handleChange}
+                placeholder="Enter father's occupation"
+                maxLength={250}
+              />
+            </div>
+
+            <div className="form-group">
+
+              <label htmlFor="motherOccupation">
+                Mother's Occupation (Optional)
+              </label>
+
+              <input
+                type="text"
+                id="motherOccupation"
+                name="motherOccupation"
+                value={formData.motherOccupation}
+                onChange={handleChange}
+                placeholder="Enter Mother's Occupation"
+                maxLength={250}
+              />
+
+            </div>
+
+            <div className="form-group">
+
+              <label htmlFor="siblings">
+                Siblings (Optional)
               </label>
 
               <textarea
-                id="aboutFamily"
-                name="aboutFamily"
-                value={formData.aboutFamily}
+                id="siblings"
+                name="siblings"
+                value={formData.siblings}
                 onChange={handleChange}
-                placeholder="Not specified"
+                placeholder="e.g. 1 elder brother, 1 younger sister"
                 rows={3}
                 maxLength={500}
+              />
+
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="nativePlace">
+                Native Place (Optional)
+              </label>
+
+              <input
+                type="text"
+                id="nativePlace"
+                name="nativePlace"
+                value={formData.nativePlace}
+                onChange={handleChange}
+                placeholder="Enter native place"
+                maxLength={250}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="currentLocation">
+                Current Location (Optional)
+              </label>
+
+              <input
+                type="text"
+                id="currentLocation"
+                name="currentLocation"
+                value={formData.currentLocation}
+                onChange={handleChange}
+                placeholder="Enter current city and state"
+                maxLength={250}
               />
             </div>
 
@@ -1479,13 +1615,10 @@ function EditBiodata() {
               Replace Profile Photo
             </label>
 
-            <input
+            <PhotoCrop
               id="photo"
-              type="file"
-              accept="image/*"
-              onChange={
-                handlePhotoChange
-              }
+              file={photo}
+              onChange={setPhoto}
             />
 
 

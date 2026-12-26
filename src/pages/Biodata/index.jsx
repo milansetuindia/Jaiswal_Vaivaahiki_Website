@@ -14,7 +14,10 @@ import {
   calculateAge,
 } from "../../utils/ageCalculator";
 
+import matrimonialBorder from "../../assets/matrimonial-border.png?inline";
+
 import { toPng } from "html-to-image";
+import { jsPDF } from "jspdf";
 
 
 
@@ -79,12 +82,14 @@ function Biodata() {
   const [sharingProfile, setSharingProfile] =
     useState(false);
 
-  const profileUrl =
-    `https://jaiswal-vaivaahiki.com${location.pathname}`;
+  const profileUrl = biodata?.profileNumber
+    ? `https://jaiswal-vaivaahiki.com/p/${encodeURIComponent(
+        biodata.profileNumber
+      )}`
+    : `https://jaiswal-vaivaahiki.com/biodata/${encodeURIComponent(id)}`;
 
   const shareText =
-    `If interested, click here:\n` +
-    `${profileUrl}`;
+    `Click here to send your biodata:\n${profileUrl}`;
 
 
 
@@ -288,7 +293,7 @@ Profile number- ${biodata?.profileNumber || "Not assigned"}`;
   // CONTACT ADMIN FOR ANY QUERY
   // ======================================================
 
-  const adminWhatsappNumber = "919973488893";
+  const adminWhatsappNumber = "919973167385";
 
 
 
@@ -315,17 +320,22 @@ I am interested in this profile and am sharing my biodata for further considerat
     // SHARE BIODATA PROFILE
     // ======================================================
 
-    const handleShareProfile = async () => {
+    const handleShareProfile = async (format = "pdf") => {
 
       if (!biodata || !shareCardRef.current) {
         return;
       }
 
       try {
-
         setSharingProfile(true);
 
-        // Copy the profile message and link
+        const card = shareCardRef.current;
+
+        const profileName =
+          biodata.profileNumber || "Biodata";
+
+        // Copy profile link
+
         let linkCopied = false;
 
         try {
@@ -335,32 +345,131 @@ I am interested in this profile and am sharing my biodata for further considerat
           console.warn("Clipboard unavailable:", error);
         }
 
-        // Generate profile image
-        const dataUrl = await toPng(
-          shareCardRef.current,
-          {
-            pixelRatio: 2,
-            backgroundColor: "#ffffff",
-            cacheBust: true,
-          }
+        // Wait for fonts
+
+        if (document.fonts) {
+          await document.fonts.ready;
+        }
+
+        // Wait for photographs
+
+        await Promise.all(
+          Array.from(card.querySelectorAll("img"))
+            .map((img) => img.decode())
         );
 
-        const response = await fetch(dataUrl);
-        const blob = await response.blob();
+        // Measure card and profile link
+
+        const cardRect = card.getBoundingClientRect();
+
+        const clickableLinks = Array.from(
+          card.querySelectorAll(
+            ".share-profile-link, .share-website-link"
+          )
+        ).map((element) => ({
+          rect: element.getBoundingClientRect(),
+          url: element.href,
+        }));
+
+        // Generate high-quality profile image
+
+        const dataUrl = await toPng(card, {
+          pixelRatio: 2,
+          backgroundColor: "#fffaf0",
+          cacheBust: true,
+        });
+
+        let blob;
+        let mimeType;
+        let extension;
+
+        // ==========================================
+        // PDF GENERATION
+        // ==========================================
+
+        if (format === "pdf") {
+
+          const pdfWidth = 210;
+
+          const pdfHeight =
+            (cardRect.height / cardRect.width) *
+            pdfWidth;
+
+          const pdf = new jsPDF({
+            orientation:
+              pdfHeight >= pdfWidth
+                ? "portrait"
+                : "landscape",
+
+            unit: "mm",
+            format: [pdfWidth, pdfHeight],
+            compress: true,
+          });
+
+          pdf.addImage(
+            dataUrl,
+            "PNG",
+            0,
+            0,
+            pdfWidth,
+            pdfHeight
+          );
+
+          // Make profile link clickable
+
+          // Make all profile links clickable inside PDF
+
+          const scale = pdfWidth / cardRect.width;
+
+          clickableLinks.forEach(({ rect, url }) => {
+
+            pdf.link(
+              (rect.left - cardRect.left) * scale,
+              (rect.top - cardRect.top) * scale,
+              rect.width * scale,
+              rect.height * scale,
+              {
+                url,
+              }
+            );
+
+          });
+
+          blob = pdf.output("blob");
+
+          mimeType = "application/pdf";
+          extension = "pdf";
+
+        } else {
+
+          // ========================================
+          // PNG GENERATION
+          // ========================================
+
+          const response = await fetch(dataUrl);
+
+          blob = await response.blob();
+
+          mimeType = "image/png";
+          extension = "png";
+        }
+
+        // Create shareable file
 
         const file = new File(
           [blob],
-          `${biodata.profileNumber || "Biodata"}.png`,
+          `${profileName}.${extension}`,
           {
-            type: "image/png",
+            type: mimeType,
           }
         );
 
-        // Native mobile sharing
         const shareData = {
           files: [file],
           text: shareText,
         };
+
+        // Mobile sharing
 
         if (
           navigator.share &&
@@ -370,30 +479,45 @@ I am interested in this profile and am sharing my biodata for further considerat
           try {
             await navigator.share(shareData);
             return;
+
           } catch (error) {
+
             if (error.name === "AbortError") {
               return;
             }
 
-            console.warn("Native sharing failed:", error);
+            console.warn(
+              "Native sharing failed:",
+              error
+            );
           }
-
         }
 
-        // Download image fallback
-        const link = document.createElement("a");
+        // Download fallback
 
-        link.href = dataUrl;
-        link.download = file.name;
+        const downloadUrl =
+          URL.createObjectURL(blob);
 
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const downloadLink =
+          document.createElement("a");
+
+        downloadLink.href = downloadUrl;
+        downloadLink.download = file.name;
+
+        document.body.appendChild(downloadLink);
+
+        downloadLink.click();
+
+        document.body.removeChild(downloadLink);
+
+        setTimeout(() => {
+          URL.revokeObjectURL(downloadUrl);
+        }, 1000);
 
         alert(
           linkCopied
-            ? "Profile image downloaded. Profile link copied. Paste the message into WhatsApp and attach the image."
-            : `Profile image downloaded. Share this profile link:\n${profileUrl}`
+            ? "Profile downloaded. Profile link copied to clipboard."
+            : `Profile downloaded.\nIf interested, click here:\n${profileUrl}`
         );
 
       } catch (error) {
@@ -412,7 +536,6 @@ I am interested in this profile and am sharing my biodata for further considerat
         setSharingProfile(false);
 
       }
-
     };
 
 
@@ -918,7 +1041,10 @@ I am interested in this profile and am sharing my biodata for further considerat
 
     const text = String(value).trim();
 
-    if (text.toLowerCase() === "not specified") {
+    if (
+      text === "" ||
+      text.toLowerCase() === "not specified"
+    ) {
       return "";
     }
 
@@ -940,12 +1066,12 @@ I am interested in this profile and am sharing my biodata for further considerat
   const profileDetails = [
     {
       label: "Profile Number",
-      value: biodata.profileNumber || "Not assigned",
+      value: biodata.profileNumber,
     },
 
     {
       label: "Gender",
-      value: biodata.gender || "Not specified",
+      value: biodata.gender,
     },
 
     {
@@ -967,17 +1093,17 @@ I am interested in this profile and am sharing my biodata for further considerat
 
     {
       label: "Place of Birth",
-      value: biodata.placeOfBirth?.trim() || "Not specified",
+      value: biodata.placeOfBirth,
     },
 
     {
       label: "Rashi",
-      value: biodata.rashi?.trim() || "Not specified",
+      value: biodata.rashi,
     },
 
     {
       label: "Gan",
-      value: biodata.gan?.trim() || "Not specified",
+      value: biodata.gan,
     },
 
     ...(
@@ -994,48 +1120,57 @@ I am interested in this profile and am sharing my biodata for further considerat
 
     {
       label: "Height",
-      value: biodata.height || "Not specified",
+      value: biodata.height,
     },
 
     {
       label: "Diet",
-      value: biodata.diet || "Not specified",
+      value: biodata.diet,
     },
 
     {
       label: "Caste",
-      value: biodata.caste || "Not specified",
+      value: biodata.caste,
     },
 
     {
       label: "Subcaste",
-      value: biodata.subCaste || "Not specified",
+      value: biodata.subCaste,
     },
 
     {
-      label: "Mulban",
-      value: biodata.mulban?.trim(),
-      hideIfEmpty: true,
+      label: "Mulbaan",
+      value: biodata.mulban,
+    },
+
+    {
+      label: "Ajavar",
+      value: biodata.ajavar,
+    },
+
+    {
+      label: "Nanavar",
+      value: biodata.nanavar,
     },
 
     {
       label: "Marital Status",
-      value: biodata.maritalStatus || "Not specified",
+      value: biodata.maritalStatus,
     },
 
     {
       label: "Manglik Status",
-      value: biodata.manglikStatus || "Not specified",
+      value: biodata.manglikStatus,
     },
 
     {
       label: "Qualification",
-      value: biodata.education || "Not specified",
+      value: biodata.education,
     },
 
     {
       label: "Profession",
-      value: biodata.occupation || "Not specified",
+      value: biodata.occupation,
     },
 
     {
@@ -1045,36 +1180,97 @@ I am interested in this profile and am sharing my biodata for further considerat
         biodata.income !== undefined &&
         biodata.income !== ""
           ? `₹${biodata.income} Lakh`
-          : "Not specified",
+          : "",
     },
 
     {
       label: "City",
-      value: biodata.city || "Not specified",
+      value: biodata.city,
     },
 
     {
       label: "State",
-      value: biodata.state || "Not specified",
+      value: biodata.state,
     },
 
     {
-      label: "About Family",
-      value: biodata.aboutFamily?.trim() || "Not specified",
+      label: "Father's Occupation",
+      value: biodata.fatherOccupation,
+    },
+
+    {
+      label: "Mother's Occupation",
+      value: biodata.motherOccupation,
+    },
+
+    {
+      label: "Siblings",
+      value: biodata.siblings,
+    },
+
+    {
+      label: "Native Place",
+      value: biodata.nativePlace,
+    },
+
+    {
+      label: "Current Location",
+      value: biodata.currentLocation,
     },
 
     {
       label: "Partner's Preferences",
-      value: biodata.partnerPreference || "Not specified",
+      value: biodata.partnerPreference,
     },
   ]
     .map((detail) => ({
-      ...detail,
+       ...detail,
       value: displayValue(detail.value),
     }))
-    .filter(
-      (detail) => !detail.hideIfEmpty || detail.value
+    .filter((detail) => detail.value !== "");
+
+    // ======================================================
+    // SHARE PROFILE SECTION GROUPING
+    // ======================================================
+
+    const careerLabels = [
+      "Qualification",
+      "Profession",
+      "Annual Income",
+    ];
+
+    const familyLabels = [
+      "Father's Occupation",
+      "Mother's Occupation",
+      "Siblings",
+      "City",
+      "State",
+    ];
+
+    const personalDetails = profileDetails.filter(
+      ({ label }) =>
+        label !== "Profile Number" &&
+        label !== "Partner's Preferences" &&
+        !careerLabels.includes(label) &&
+        !familyLabels.includes(label)
     );
+
+    const careerDetails = profileDetails.filter(
+      ({ label }) => careerLabels.includes(label)
+    );
+
+    const familyDetails = familyLabels
+      .map((label) =>
+        profileDetails.find(
+          (detail) => detail.label === label
+        )
+      )
+      .filter(Boolean);
+
+    const partnerPreference =
+      profileDetails.find(
+        ({ label }) => label === "Partner's Preferences"
+      )?.value || "";
 
 
 
@@ -1093,56 +1289,209 @@ I am interested in this profile and am sharing my biodata for further considerat
           SHAREABLE BIODATA CARD
       ================================================== */}
 
-      <div className="share-card-wrapper" aria-hidden="true">
+      <div
+        className="share-card-wrapper"
+        aria-hidden="true"
+      >
 
         <div
           ref={shareCardRef}
           className="share-profile-card"
         >
 
-          <div className="share-card-brand">
-            🎊 जायसवाल वैवाहिकी 🎊
+          {/* Decorative corners */}
 
-            <div className="share-card-admin">
-              एडमिन - 9006129555
+          <img
+            src={matrimonialBorder}
+            alt=""
+            className="share-border-image"
+          />
+
+          <div className="share-card-inner">
+
+            {/* Decorative heading */}
+
+            <div className="share-om-heading">
+
+              <span className="share-om-symbol">॥ श्री गणेशाय नमः ॥</span>
+
             </div>
+
+            <div className="share-card-brand">
+              🎊 जायसवाल वैवाहिकी 🎊
+            </div>
+
+            <div className="share-card-community">
+              [ कलार • कलवार • कलाल ]
+            </div>
+
+            <div className="share-gold-divider" />
+
+            {/* Candidate name and profile number */}
+
+            <div className="share-identity-row">
+
+              <h1 className="share-profile-name">
+                {biodata.name}
+              </h1>
+
+              {displayValue(biodata.profileNumber) && (
+                <div className="share-profile-number">
+                  Profile Number: {biodata.profileNumber}
+                </div>
+              )}
+
+            </div>
+
+            {/* Personal information and photo */}
+
+            <div
+              className={`share-top-section ${
+                personalDetails.length === 0
+                  ? "share-top-section-single"
+                  : ""
+              }`}
+            >
+
+              {/* Personal details */}
+
+              {personalDetails.length > 0 && (
+                <div className="share-personal-details">
+
+                  <h2 className="share-section-heading">
+                    Personal Details
+                  </h2>
+
+                  <div className="share-profile-details">
+
+                    {personalDetails.map(({ label, value }) => (
+                      <p key={label}>
+                        <strong>{label}:</strong>{" "}
+                        {value}
+                      </p>
+                    ))}
+
+                  </div>
+
+                </div>
+              )}
+
+              {/* Photograph and clickable link */}
+
+              <div className="share-photo-column">
+
+                {biodata.photo && (
+                  <img
+                    src={getFileUrl(biodata.photo)}
+                    alt={biodata.name}
+                    className="share-profile-photo"
+                    crossOrigin="anonymous"
+                  />
+                )}
+
+                <a
+                  href={profileUrl}
+                  className="share-profile-link"
+                  tabIndex={-1}
+                >
+
+                  <span className="share-link-heading">
+                    Click here to send your biodata
+                  </span>
+
+                  <span className="share-link-url">
+                    {profileUrl}
+                  </span>
+
+                </a>
+
+              </div>
+
+            </div>
+
+            {/* Career and education */}
+
+            {careerDetails.length > 0 && (
+              <section className="share-detail-section">
+
+                <h2 className="share-section-heading">
+                  Career & Education
+                </h2>
+
+                <div className="share-profile-details">
+
+                  {careerDetails.map(({ label, value }) => (
+                    <p key={label}>
+                      <strong>{label}:</strong>{" "}
+                      {value}
+                    </p>
+                  ))}
+
+                </div>
+
+              </section>
+            )}
+
+            {/* Family information */}
+
+            {familyDetails.length > 0 && (
+              <section className="share-detail-section">
+
+                <h2 className="share-section-heading">
+                  Family Details
+                </h2>
+
+                <div className="share-profile-details">
+
+                  {familyDetails.map(({ label, value }) => (
+                    <p key={label}>
+                      <strong>{label}:</strong>{" "}
+                      {value}
+                    </p>
+                  ))}
+
+                </div>
+
+              </section>
+            )}
+
+            {/* Partner preferences */}
+
+            {partnerPreference && (
+              <section className="share-detail-section">
+
+                <h2 className="share-section-heading">
+                  Partner's Preferences
+                </h2>
+
+                <p className="share-partner-text">
+                  {partnerPreference}
+                </p>
+
+              </section>
+            )}
+
+            {/* Website footer */}
+
+            <div className="share-card-footer">
+
+              <a
+                href="https://jaiswal-vaivaahiki.com/"
+                className="share-website-link"
+                tabIndex={-1}
+              >
+                www.jaiswal-vaivaahiki.com
+              </a>
+
+
+
+            </div>
+
           </div>
 
-          {biodata.photo && (
-            <img
-              src={getFileUrl(biodata.photo)}
-              alt="Profile"
-              className="share-profile-photo"
-              crossOrigin="anonymous"
-            />
-          )}
-
-          <h1 className="share-profile-name">
-            {biodata.name}
-          </h1>
-
-          <div className="share-profile-details">
-
-            {profileDetails.map(({ label, value }) => (
-
-              <p key={label}>
-
-                <strong>{label}:</strong>{" "}
-                {value}
-
-              </p>
-
-            ))}
-
-          </div>
-
-        <div className="share-card-footer">
-          www.jaiswal-vaivaahiki.com
         </div>
 
       </div>
-
-    </div>
 
 
 
@@ -1211,9 +1560,9 @@ I am interested in this profile and am sharing my biodata for further considerat
 
 
         ))}
-        {isAdminView && biodata.contactNumber && (
+        {isAdminView && displayValue(biodata.contactNumber) && (
           <p>
-            <strong>Contact Number:</strong>{" "}
+            <strong>WhatsApp Number:</strong>{" "}
             {biodata.contactNumber}
           </p>
         )}
@@ -1228,7 +1577,7 @@ I am interested in this profile and am sharing my biodata for further considerat
         <button
           type="button"
           className="profile-share-btn"
-          onClick={handleShareProfile}
+          onClick={() => handleShareProfile("pdf")}
           disabled={sharingProfile}
         >
 
@@ -1237,7 +1586,7 @@ I am interested in this profile and am sharing my biodata for further considerat
           <span>
             {sharingProfile
               ? "Preparing Profile..."
-              : "Share Profile"}
+              : "Share Profile (PDF)"}
           </span>
 
         </button>
