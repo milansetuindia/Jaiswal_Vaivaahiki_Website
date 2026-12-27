@@ -432,11 +432,43 @@ I am interested in this profile and am sharing my biodata for further considerat
 
           // Generate decorated biodata image
 
-          const dataUrl = await toPng(card, {
-            pixelRatio: 2,
-            backgroundColor: "#fffaf0",
-            cacheBust: true,
-          });
+          const profileLink =
+            card.querySelector(".share-profile-link");
+
+          // Store original display style
+
+          const originalDisplay =
+            profileLink?.style.display;
+
+          // Hide profile link only for IMAGE sharing
+
+          if (format === "image" && profileLink) {
+
+            profileLink.style.display = "none";
+
+          }
+
+          let dataUrl;
+
+          try {
+
+            dataUrl = await toPng(card, {
+              pixelRatio: 2,
+              backgroundColor: "#fffaf0",
+              cacheBust: true,
+            });
+
+          } finally {
+
+            // Restore profile link after image generation
+
+            if (format === "image" && profileLink) {
+
+              profileLink.style.display = originalDisplay;
+
+            }
+
+          }
 
           // ==================================================
           // PDF FORMAT
