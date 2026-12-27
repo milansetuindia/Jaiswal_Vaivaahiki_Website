@@ -472,6 +472,8 @@ async function uploadBiodata(
         ajavar,
         nanavar,
         fatherOccupation,
+        motherOccupation,
+        siblings,
         aboutFamily,
         nativePlace,
         currentLocation,
@@ -745,9 +747,16 @@ async function updateBiodata(
       caste,
       subCaste,
       mulban,
+      ajavar,
+      nanavar,
+      fatherOccupation,
+      motherOccupation,
+      siblings,
       aboutFamily,
+      nativePlace,
+      currentLocation,
       partnerPreference,
-    } = req.body;
+      } = req.body;
 
 
     const newOptionalFields = {
@@ -757,7 +766,14 @@ async function updateBiodata(
       rashiGan: 250,
       rashi: 250,
       gan: 250,
+      ajavar: 100,
+      nanavar: 100,
+      fatherOccupation: 250,
+      motherOccupation: 250,
+      siblings: 500,
       aboutFamily: 500,
+      nativePlace: 250,
+      currentLocation: 250,
     };
 
     for (const [field, maxLength] of Object.entries(newOptionalFields)) {

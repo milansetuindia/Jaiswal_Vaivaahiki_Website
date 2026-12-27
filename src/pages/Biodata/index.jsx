@@ -88,11 +88,9 @@ function Biodata() {
     setReadyShare(null);
   }, [id]);
 
-  const profileUrl = biodata?.profileNumber
-    ? `https://jaiswal-vaivaahiki.com/p/${encodeURIComponent(
-        biodata.profileNumber
-      )}`
-    : `https://jaiswal-vaivaahiki.com/biodata/${encodeURIComponent(id)}`;
+  const profileUrl = `https://jaiswal-vaivaahiki.com/p/${encodeURIComponent(
+    biodata?.profileNumber || biodata?._id || id
+  )}`;
 
   const shareText =
     `Click here to send your biodata:\n${profileUrl}`;
@@ -498,7 +496,8 @@ I am interested in this profile and am sharing my biodata for further considerat
 
         const shareData = {
           files: [file],
-          text: shareText,
+          text: "Click here to view the profile and send your biodata:",
+          url: profileUrl,
         };
 
         const canSharePdf =
@@ -1057,14 +1056,14 @@ I am interested in this profile and am sharing my biodata for further considerat
     Boolean(biodata.contactNumber) &&
     (
       isAdminView ||
-      biodata.showWhatsapp !== false
+      biodata.showWhatsapp === true
     );
 
   const canViewBiodata =
     Boolean(biodata.biodataPdf) &&
     (
       isAdminView ||
-      biodata.showViewPdf !== false
+      biodata.showViewPdf === true
     ) &&
     [
       "pdf",
@@ -1080,7 +1079,7 @@ I am interested in this profile and am sharing my biodata for further considerat
     Boolean(biodata.biodataPdf) &&
     (
       isAdminView ||
-      biodata.showDownloadPdf !== false
+      biodata.showDownloadPdf === true
     );
 
   const formatDateOfBirth = (date) => {

@@ -149,13 +149,13 @@ function signedPrivatePdfUrl(doc, attachment = false) {
 
 function publicBiodata(doc) {
   const showWhatsapp =
-    doc.showWhatsapp !== false;
+    doc.showWhatsapp === true;
 
   const showViewPdf =
-    doc.showViewPdf !== false;
+    doc.showViewPdf === true;
 
   const showDownloadPdf =
-    doc.showDownloadPdf !== false;
+    doc.showDownloadPdf === true;
 
   const result = {
     _id: doc._id,
