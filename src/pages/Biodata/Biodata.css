@@ -2045,3 +2045,134 @@
 
   padding: 10px 5px;
 }
+
+
+
+
+
+/* ======================================================
+   THREE PROFILE SHARING OPTIONS
+====================================================== */
+
+.profile-share-container {
+  margin: 25px auto;
+  text-align: center;
+}
+
+.profile-share-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #800000;
+  margin-bottom: 14px;
+}
+
+.profile-share-container .profile-share-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  margin: 0;
+}
+
+.profile-share-container .profile-share-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  gap: 9px;
+  min-width: 110px;
+
+  padding: 13px 22px;
+
+  border: none;
+  border-radius: 8px;
+
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* PDF */
+
+.profile-share-container .share-pdf-btn {
+  background: #800000;
+}
+
+.profile-share-container .share-pdf-btn:hover {
+  background: #600000;
+}
+
+/* IMAGE */
+
+.profile-share-container .share-image-btn {
+  background: #16803c;
+}
+
+.profile-share-container .share-image-btn:hover {
+  background: #10632e;
+}
+
+/* LINK */
+
+.profile-share-container .share-link-btn {
+  background: #195a96;
+}
+
+.profile-share-container .share-link-btn:hover {
+  background: #124575;
+}
+
+/* DISABLED BUTTONS */
+
+.profile-share-container .profile-share-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* SHARING STATUS */
+
+.profile-share-status {
+  font-size: 13px;
+  color: #666;
+  font-weight: 500;
+  margin-top: 10px;
+}
+
+.profile-share-status:empty {
+  display: none;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+
+  .profile-share-container .profile-share-section {
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .profile-share-container .profile-share-btn {
+    flex: 1;
+    min-width: 0;
+    max-width: 130px;
+    padding: 12px 8px;
+    font-size: 14px;
+    gap: 6px;
+  }
+
+  .profile-share-title {
+    font-size: 18px;
+  }
+
+  .profile-share-status {
+    padding: 0 12px;
+  }
+
+}
